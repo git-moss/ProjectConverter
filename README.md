@@ -343,4 +343,4 @@ This fork extends the original ProjectConverter with a new source format (Ableto
 * Reaper destination: the sample offset of a warped/time-stretched audio clip is now scaled by its play rate, and looped audio items now restart each repetition at the loop start instead of at the clip's play start — both were silently wrong before.
 * VST2 preset names read back from a `.fxp` file are correctly truncated at the first null character instead of keeping the zero-padding.
 * Reaper source: the time base of FX parameter envelopes is converted like any other envelope, instead of being passed through as raw seconds regardless of the project tempo.
-* Reaper source: devices without an index (bypass, "wet", "delta") no longer corrupt the parameter ID parsing of the following, real device parameter.
+* Reaper source: devices without an index (bypass, "wet", "delta") no longer corrupt the parameter ID parsing of the following, real device parameter. 
