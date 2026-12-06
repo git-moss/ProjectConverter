@@ -6,7 +6,10 @@ package de.mossgrabers.projectconverter.core;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.text.ParseException;
+import java.util.Map;
 
 import com.bitwig.dawproject.DawProject;
 
@@ -91,12 +94,37 @@ public class ConversionTask extends Task<Void>
         try
         {
             this.destinationFormat.write (dawProject, this.outputPath);
+            this.writeTextFiles (dawProject);
             return true;
         }
         catch (final IOException ex)
         {
             this.notifier.logError ("IDS_NOTIFY_COULD_NOT_WRITE_FILE", ex);
             return false;
+        }
+    }
+
+
+    /**
+     * Write the additional text files (e.g. reports) of the source format. They are placed in the
+     * project folder if the destination format created one, otherwise into the output folder.
+     *
+     * @param dawProject The project
+     * @throws IOException Could not write a file
+     */
+    private void writeTextFiles (final DawProjectContainer dawProject) throws IOException
+    {
+        final Map<String, String> textFiles = dawProject.getTextFiles ();
+        if (textFiles.isEmpty ())
+            return;
+
+        final File projectFolder = new File (this.outputPath, dawProject.getName ());
+        final File folder = projectFolder.isDirectory () ? projectFolder : this.outputPath;
+        for (final Map.Entry<String, String> entry: textFiles.entrySet ())
+        {
+            final File file = new File (folder, entry.getKey ());
+            this.notifier.log ("IDS_NOTIFY_WRITING_FILE", file.getAbsolutePath ());
+            Files.writeString (file.toPath (), entry.getValue (), StandardCharsets.UTF_8);
         }
     }
 

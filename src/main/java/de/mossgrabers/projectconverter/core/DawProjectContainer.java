@@ -7,6 +7,9 @@ package de.mossgrabers.projectconverter.core;
 import java.io.Closeable;
 import java.io.File;
 import java.io.IOException;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import com.bitwig.dawproject.DawProject;
 import com.bitwig.dawproject.MetaData;
@@ -22,10 +25,11 @@ import de.mossgrabers.tools.FileUtils;
  */
 public class DawProjectContainer implements Closeable
 {
-    private final String      name;
-    private final MetaData    metadata;
-    private final Project     project;
-    private final IMediaFiles mediaFiles;
+    private final String              name;
+    private final MetaData            metadata;
+    private final Project             project;
+    private final IMediaFiles         mediaFiles;
+    private final Map<String, String> textFiles = new LinkedHashMap<> ();
 
 
     /**
@@ -101,6 +105,30 @@ public class DawProjectContainer implements Closeable
     public IMediaFiles getMediaFiles ()
     {
         return this.mediaFiles;
+    }
+
+
+    /**
+     * Add a text file which is written next to the converted project, e.g. a report of what could
+     * not be converted.
+     *
+     * @param filename The name of the file
+     * @param content The content of the file
+     */
+    public void addTextFile (final String filename, final String content)
+    {
+        this.textFiles.put (filename, content);
+    }
+
+
+    /**
+     * Get all additional text files.
+     *
+     * @return The text files, the key is the file name, the value the content
+     */
+    public Map<String, String> getTextFiles ()
+    {
+        return Collections.unmodifiableMap (this.textFiles);
     }
 
 
