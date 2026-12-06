@@ -25,6 +25,7 @@ public class ReaperMidiEvent
     private int     channel;
     private int     data1;
     private int     data2;
+    private int     ccShape     = -1;
 
 
     /**
@@ -200,5 +201,49 @@ public class ReaperMidiEvent
     public int getData2 ()
     {
         return this.data2;
+    }
+
+
+    /**
+     * Get the shape of the curve to the next CC event.
+     *
+     * @return The Reaper CC shape (0 = square, 1 = linear, 2 = slow start/end, 3 = fast start, 4 =
+     *         fast end, 5 = bezier) or -1 if not set (square)
+     */
+    public int getCcShape ()
+    {
+        return this.ccShape;
+    }
+
+
+    /**
+     * Set the shape of the curve to the next CC event. It is stored in an additional 'ENV' line
+     * after the event.
+     *
+     * @param ccShape The Reaper CC shape (0 = square, 1 = linear, 2 = slow start/end, 3 = fast
+     *            start, 4 = fast end, 5 = bezier) or -1 for none
+     */
+    public void setCcShape (final int ccShape)
+    {
+        this.ccShape = ccShape;
+    }
+
+
+    /**
+     * Create the node which stores the shape of the curve to the next CC event.
+     *
+     * @return The node or null if no shape is set
+     */
+    public Node toShapeNode ()
+    {
+        if (this.ccShape < 0)
+            return null;
+        final Node node = new Node ();
+        node.setName ("ENV");
+        final List<String> parameters = node.getParameters ();
+        parameters.add (Integer.toString (this.ccShape));
+        parameters.add ("0");
+        parameters.add ("0");
+        return node;
     }
 }

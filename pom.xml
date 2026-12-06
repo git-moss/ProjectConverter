@@ -182,6 +182,11 @@
 						to/from generic dawproject.</description>
 					<vendor>${project.organization.name}</vendor>
 					<licenseFile>LICENSE</licenseFile>
+					<javaOptions>
+						<!-- JavaFX loads native libraries; required since Java 24 to avoid a warning
+						     (and future blocking) of restricted methods -->
+						<option>--enable-native-access=ALL-UNNAMED</option>
+					</javaOptions>
 				</configuration>
 				<executions>
 					<execution>
