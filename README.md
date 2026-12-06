@@ -293,3 +293,54 @@ Range markers are not supported.
 
 [1]: https://mossgrabers.de/Software/ProjectConverter/ProjectConverter.html
 [2]: README-MACOS.md
+
+<div style="page-break-after: always; visibility: hidden"> 
+\pagebreak 
+</div>
+
+# JaySeesea Fork
+
+This fork extends the original ProjectConverter with a new source format (Ableton Live) and goes considerably further on the Reaper destination: automation envelopes, MIDI controller/expression envelopes, built-in device conversion with a Reaper equivalent, and a detailed conversion report written into the Reaper project notes.
+
+## New: Ableton Live (.als) source format
+
+* Reads an Ableton Live Set (gzip-compressed XML), both the Arrangement and the Session (Clip Launcher) view.
+* Tracks: MIDI, audio, group ("folder") tracks and return tracks, with volume, panorama, track activator (mute) and sends (pre/post, including panorama and enable).
+* Clips: MIDI notes, audio clips (warped and unwarped, loops, fades, play start), scenes converted to DAWproject scenes.
+* Devices: VST2 and VST3 plug-ins are converted with their full state (the plug-in chunk/preset is extracted from the Live Set and written as an FXP/VST3 preset).
+* Native Live devices (EQ Eight, FilterEQ3, Compressor, Glue Compressor, Gate, Limiter, Utility, Delay, Simple Delay, Chorus, Saturator) are mapped to an equivalent built-in DAWproject device or a generic JSFX device descriptor with their settings, see "Built-in device conversion" below.
+* Devices and racks without a conversion path (instruments, parallel-chain racks, Max for Live devices) are not converted but are fully listed, with every parameter value, in a companion report file `<project name> - Ableton Live devices.txt` written next to the output project, and in the Reaper project notes (see below).
+* Automation: volume, panorama, track activator, sends, tempo, time signature and device/plug-in parameters.
+
+## Built-in device conversion (DAWproject → Reaper)
+
+* The DAWproject built-in devices `Equalizer`, `Compressor`, `NoiseGate` and `Limiter` are converted to real Reaper effects with their settings instead of being skipped:
+  * `Equalizer` → ReaEQ (all bands, type, frequency, gain, Q, bypass; steep 48 dB/oct filters are emulated with several ReaEQ bands).
+  * `Compressor`, `NoiseGate`, `Limiter` → the matching stock JSFX effect shipped with Reaper (Major Tom Compressor, Downward Expander, Event Horizon Limiter), with threshold, ratio, attack, release, gain, etc. carried over.
+* A generic JSFX built-in device (used by the Ableton Live conversion for Utility, Delay, Chorus, Saturator, ...) is written as a real JSFX effect with its slider values.
+* A built-in device for which the source project exports no settings at all (this is how Bitwig Studio exports its native devices other than Compressor in `.dawproject`) is still inserted at its original position in the FX chain, as the closest equivalent stock JSFX effect, with default values and **bypassed**, so the audio is unaffected until it is adjusted by hand.
+* Every one of these replacements, and every native/built-in device that has no Reaper equivalent at all, is listed with its original settings in the Reaper project notes.
+
+## Reaper project notes as a conversion report
+
+* `File > Project settings > Notes` of the generated Reaper project now contains, in addition to the original project comment:
+  * A per-track, per-device report of how each effect was converted: kept with its full state, replaced by an equivalent Reaper effect (with the converted settings), replaced by a bypassed default-value placeholder, or not converted at all.
+  * For built-in/native devices, every original parameter value (in readable units: dB, Hz, ms, Q, ...).
+  * The full content of any companion report produced by the source format (e.g. the Ableton Live devices report) is appended as well, so a single file documents the whole conversion.
+
+## Automation envelopes (DAWproject → Reaper), extended
+
+* Previously only Track/Master volume and panorama were converted. Now also converted:
+  * Track and Master mute, send volume, send panorama and send enable (as mute).
+  * Bypass and parameter automation of VST/CLAP devices, inserted at the right position behind the device in the FX chain.
+  * Tempo and time signature automation, combined into Reaper's tempo envelope.
+  * The interpolation (linear/hold) of each automation segment is now preserved instead of always being linear.
+* MIDI controller-style envelopes (continuous controller/CC, pitch-bend, poly/channel aftertouch, program change), both at the track/arrangement level and inside a MIDI clip's own lanes, are converted into Reaper's MIDI CC lane events, including their loop/offset handling inside looped clips, instead of being silently dropped.
+* Audio clip expressions (gain, panorama, transpose) are converted to the Reaper media item's volume/pan and playback pitch (constant values only; a clear notification is logged if the source used a varying value).
+
+## Other fixes and improvements in this fork
+
+* Reaper destination: the sample offset of a warped/time-stretched audio clip is now scaled by its play rate, and looped audio items now restart each repetition at the loop start instead of at the clip's play start — both were silently wrong before.
+* VST2 preset names read back from a `.fxp` file are correctly truncated at the first null character instead of keeping the zero-padding.
+* Reaper source: the time base of FX parameter envelopes is converted like any other envelope, instead of being passed through as raw seconds regardless of the project tempo.
+* Reaper source: devices without an index (bypass, "wet", "delta") no longer corrupt the parameter ID parsing of the following, real device parameter. 

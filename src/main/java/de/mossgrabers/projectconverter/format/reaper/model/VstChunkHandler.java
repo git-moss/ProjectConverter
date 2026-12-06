@@ -297,7 +297,10 @@ public class VstChunkHandler extends DeviceChunkHandler
         StreamHelper.readIntBigEndian (in);
 
         // Program name (null-terminated ASCII string)
-        this.presetName = new String (in.readNBytes (28), StandardCharsets.US_ASCII);
+        // The name is padded with zeros
+        final String name = new String (in.readNBytes (28), StandardCharsets.US_ASCII);
+        final int end = name.indexOf ('\0');
+        this.presetName = end < 0 ? name : name.substring (0, end);
 
         // Data size
         if (isOpaque)

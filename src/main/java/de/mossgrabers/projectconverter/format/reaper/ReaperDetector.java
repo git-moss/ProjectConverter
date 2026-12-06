@@ -482,13 +482,13 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
             masterTrack.color = toHexColor (color);
 
         // Convert all FX devices
-        channel.devices = this.convertDevices (mediaFilesMap, masterTrack, rootChunk, ReaperTags.MASTER_CHUNK_FXCHAIN, folderStructure);
+        channel.devices = this.convertDevices (mediaFilesMap, masterTrack, rootChunk, ReaperTags.MASTER_CHUNK_FXCHAIN, folderStructure, beatsAndTime);
 
         createTrackLanes (project, masterTrack, folderStructure);
         final Points tempoEnvelope = convertTempoAutomation (dawProject, rootChunk);
 
-        convertAutomation (masterTrack, rootChunk, ReaperTags.MASTER_VOLUME_ENVELOPE, channel.volume, true, folderStructure, beatsAndTime);
-        convertAutomation (masterTrack, rootChunk, ReaperTags.MASTER_PANORAMA_ENVELOPE, channel.pan, true, folderStructure, beatsAndTime);
+        convertAutomation (masterTrack, rootChunk, ReaperTags.MASTER_VOLUME_ENVELOPE, channel.volume, true, false, folderStructure, beatsAndTime);
+        convertAutomation (masterTrack, rootChunk, ReaperTags.MASTER_PANORAMA_ENVELOPE, channel.pan, true, false, folderStructure, beatsAndTime);
 
         return toTempoChangeList (tempoEnvelope, dawProject.getTempo ());
     }
@@ -536,8 +536,13 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
             if (track.channel.sends != null)
                 for (final Send send: track.channel.sends)
-                    // TODO add send panorama automation
-                    convertAutomation (track, folderStructure.sendChunkMapping.get (send), ReaperTags.TRACK_AUX_ENVELOPE, send.volume, true, folderStructure, beatsAndTime);
+                {
+                    final Chunk sendChunk = folderStructure.sendChunkMapping.get (send);
+                    convertAutomation (track, sendChunk, ReaperTags.TRACK_AUX_ENVELOPE, send.volume, true, false, folderStructure, beatsAndTime);
+                    convertAutomation (track, sendChunk, ReaperTags.TRACK_AUX_PANORAMA_ENVELOPE, send.pan, true, false, folderStructure, beatsAndTime);
+                    // Mute is the opposite of enabled
+                    convertAutomation (track, sendChunk, ReaperTags.TRACK_AUX_MUTE_ENVELOPE, send.enable, false, true, folderStructure, beatsAndTime);
+                }
         }
     }
 
@@ -633,7 +638,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         final Lanes trackLanes = createTrackLanes (dawProject.getProject (), track, folderStructure);
 
         // Convert all FX devices
-        channel.devices = this.convertDevices (mediaFilesMap, track, trackChunk, ReaperTags.CHUNK_FXCHAIN, folderStructure);
+        channel.devices = this.convertDevices (mediaFilesMap, track, trackChunk, ReaperTags.CHUNK_FXCHAIN, folderStructure, beatsAndTime);
 
         final Set<ContentType> trackTypes = this.convertClips (mediaFilesMap, trackLanes, trackChunk, sourcePath, beatsAndTime);
 
@@ -709,14 +714,17 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
      */
     private static void convertAutomation (final Track track, final Chunk trackChunk, final FolderStructure folderStructure, final BeatsAndTime beatsAndTime)
     {
-        convertAutomation (track, trackChunk, ReaperTags.TRACK_VOLUME_ENVELOPE, track.channel.volume, true, folderStructure, beatsAndTime);
-        convertAutomation (track, trackChunk, ReaperTags.TRACK_PANORAMA_ENVELOPE, track.channel.pan, true, folderStructure, beatsAndTime);
-        convertAutomation (track, trackChunk, ReaperTags.TRACK_MUTE_ENVELOPE, track.channel.mute, false, folderStructure, beatsAndTime);
+        convertAutomation (track, trackChunk, ReaperTags.TRACK_VOLUME_ENVELOPE, track.channel.volume, true, false, folderStructure, beatsAndTime);
+        convertAutomation (track, trackChunk, ReaperTags.TRACK_PANORAMA_ENVELOPE, track.channel.pan, true, false, folderStructure, beatsAndTime);
+        convertAutomation (track, trackChunk, ReaperTags.TRACK_MUTE_ENVELOPE, track.channel.mute, false, false, folderStructure, beatsAndTime);
     }
 
 
-    private static void convertAutomation (final Track track, final Chunk trackChunk, final String envelopeName, final Parameter parameter, final boolean interpolate, final FolderStructure folderStructure, final BeatsAndTime beatsAndTime)
+    private static void convertAutomation (final Track track, final Chunk trackChunk, final String envelopeName, final Parameter parameter, final boolean interpolate, final boolean invert, final FolderStructure folderStructure, final BeatsAndTime beatsAndTime)
     {
+        if (trackChunk == null || parameter == null)
+            return;
+
         final Optional<Node> envelopeNode = trackChunk.getChildNode (envelopeName);
         if (envelopeNode.isPresent () && envelopeNode.get () instanceof final Chunk envelopeChunk)
         {
@@ -731,14 +739,16 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
             envelope.target.parameter = parameter;
 
+            Interpolation previousInterpolation = Interpolation.LINEAR;
             for (final Node pointNode: envelopeChunk.getChildNodes (ReaperTags.ENVELOPE_POINT))
             {
                 final Point point;
                 if (interpolate)
                 {
                     final RealPoint realPoint = new RealPoint ();
-                    // TODO Are there different interpolations available in Reaper?
-                    realPoint.interpolation = Interpolation.LINEAR;
+                    // The interpolation of a point is the one of the segment which leads to it
+                    realPoint.interpolation = previousInterpolation;
+                    previousInterpolation = getEnvelopeInterpolation (pointNode);
                     point = realPoint;
                 }
                 else
@@ -749,10 +759,24 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                 if (interpolate)
                     ((RealPoint) point).value = Double.valueOf (getDoubleParam (pointNode, 1, 0));
                 else
-                    ((BoolPoint) point).value = Boolean.valueOf (getDoubleParam (pointNode, 1, 0) > 0);
+                    ((BoolPoint) point).value = Boolean.valueOf (getDoubleParam (pointNode, 1, 0) > 0 != invert);
                 envelope.points.add (point);
             }
         }
+    }
+
+
+    /**
+     * Get the interpolation of the segment which follows an envelope point. The shape is stored in
+     * the 3rd parameter of the point: 0 = linear, 1 = square (hold), others (slow start/end, fast
+     * start/end, bezier) are approximated as linear.
+     *
+     * @param pointNode The envelope point
+     * @return The interpolation
+     */
+    private static Interpolation getEnvelopeInterpolation (final Node pointNode)
+    {
+        return getIntParam (pointNode, 2, 0) == 1 ? Interpolation.HOLD : Interpolation.LINEAR;
     }
 
 
@@ -823,8 +847,9 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
      * @param chunkName The name of the FX list chunk
      * @return The list with the parsed devices
      * @param folderStructure The folder structure
+     * @param beatsAndTime The beats and/or time conversion information
      */
-    private List<Device> convertDevices (final Map<String, File> mediaFilesMap, final Track track, final Chunk trackChunk, final String chunkName, final FolderStructure folderStructure)
+    private List<Device> convertDevices (final Map<String, File> mediaFilesMap, final Track track, final Chunk trackChunk, final String chunkName, final FolderStructure folderStructure, final BeatsAndTime beatsAndTime)
     {
         final List<Device> devices = new ArrayList<> ();
 
@@ -856,7 +881,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                         devices.add (device);
                 }
                 else if (ReaperTags.FXCHAIN_PARAMETER_ENVELOPE.equals (nodeName) && node instanceof final Chunk paramEnvChunk && device != null)
-                    createAutomationParameters (track, device, paramEnvChunk, folderStructure);
+                    createAutomationParameters (track, device, paramEnvChunk, folderStructure, beatsAndTime);
             }
         }
 
@@ -864,38 +889,71 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
     }
 
 
-    private static void createAutomationParameters (final Track track, final Device device, final Chunk paramEnvChunk, final FolderStructure folderStructure)
+    private static void createAutomationParameters (final Track track, final Device device, final Chunk paramEnvChunk, final FolderStructure folderStructure, final BeatsAndTime beatsAndTime)
     {
-        String id = getParam (paramEnvChunk, 0, "0");
-        id = id.split (":")[0];
-        int paramID;
-        try
-        {
-            paramID = Integer.parseInt (id);
-        }
-        catch (final NumberFormatException _)
-        {
-            paramID = 0;
-        }
-
-        final RealParameter param = Utility.createRealParameter (Unit.LINEAR, getDoubleParam (paramEnvChunk, 1, 0), getDoubleParam (paramEnvChunk, 2, 0), getDoubleParam (paramEnvChunk, 3, 0));
-        param.parameterID = Integer.valueOf (paramID);
-        device.automatedParameters.add (param);
-
         final Lanes lanes = folderStructure.trackLanesMap.get (track);
+        if (lanes == null)
+            return;
+
+        // The ID is either the index or index:name, special parameters have no index: ':bypass',
+        // ':wet' and ':delta'
+        final String idText = getParam (paramEnvChunk, 0, "0");
+        final String [] idParts = idText.split (":", 2);
+        final String name = idParts.length > 1 ? idParts[1].replace ("\"", "") : "";
+        final boolean isBypass = idParts[0].isEmpty () && "bypass".equalsIgnoreCase (name);
 
         final Points envelope = new Points ();
-        lanes.lanes.add (envelope);
-        envelope.unit = Unit.LINEAR;
-        envelope.target.parameter = param;
+        final boolean interpolate = !isBypass;
+        if (isBypass)
+        {
+            // Reaper bypass envelope: 1 = active
+            if (device.enabled == null)
+                device.enabled = createBoolParameter (true);
+            envelope.target.parameter = device.enabled;
+        }
+        else
+        {
+            int paramID;
+            try
+            {
+                paramID = Integer.parseInt (idParts[0]);
+            }
+            catch (final NumberFormatException _)
+            {
+                // Wet and delta, no equivalent in DAWproject
+                return;
+            }
 
+            final RealParameter param = Utility.createRealParameter (Unit.LINEAR, getDoubleParam (paramEnvChunk, 1, 0), getDoubleParam (paramEnvChunk, 2, 0), getDoubleParam (paramEnvChunk, 3, 0));
+            param.parameterID = Integer.valueOf (paramID);
+            param.name = name.isEmpty () ? null : name;
+            device.automatedParameters.add (param);
+
+            envelope.unit = Unit.LINEAR;
+            envelope.target.parameter = param;
+        }
+        lanes.lanes.add (envelope);
+
+        Interpolation previousInterpolation = Interpolation.LINEAR;
         for (final Node pointNode: paramEnvChunk.getChildNodes (ReaperTags.ENVELOPE_POINT))
         {
-            final RealPoint point = new RealPoint ();
-            // TODO Is there interpolation info in Reaper?
-            point.interpolation = Interpolation.LINEAR;
-            point.time = Double.valueOf (getDoubleParam (pointNode, 0, 0));
-            point.value = Double.valueOf (getDoubleParam (pointNode, 1, 0));
+            final Point point;
+            if (interpolate)
+            {
+                final RealPoint realPoint = new RealPoint ();
+                // The interpolation of a point is the one of the segment which leads to it
+                realPoint.interpolation = previousInterpolation;
+                previousInterpolation = getEnvelopeInterpolation (pointNode);
+                realPoint.value = Double.valueOf (getDoubleParam (pointNode, 1, 0));
+                point = realPoint;
+            }
+            else
+            {
+                final BoolPoint boolPoint = new BoolPoint ();
+                boolPoint.value = Boolean.valueOf (getDoubleParam (pointNode, 1, 0) > 0.5);
+                point = boolPoint;
+            }
+            point.time = Double.valueOf (handleTime (beatsAndTime, getDoubleParam (pointNode, 0, 0), true));
             envelope.points.add (point);
         }
     }

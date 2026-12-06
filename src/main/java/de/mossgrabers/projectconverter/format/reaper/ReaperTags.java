@@ -51,6 +51,8 @@ public class ReaperTags
     protected static final String    TRACK_PANORAMA_ENVELOPE    = "PANENV2";
     protected static final String    TRACK_MUTE_ENVELOPE        = "MUTEENV";
     protected static final String    TRACK_AUX_ENVELOPE         = "AUXVOLENV";
+    protected static final String    TRACK_AUX_PANORAMA_ENVELOPE = "AUXPANENV";
+    protected static final String    TRACK_AUX_MUTE_ENVELOPE    = "AUXMUTEENV";
     protected static final String    ENVELOPE_POINT             = "PT";
 
     protected static final String    CHUNK_ITEM                 = "ITEM";
@@ -63,6 +65,7 @@ public class ReaperTags
     protected static final String    ITEM_FADEOUT               = "FADEOUT";
     protected static final String    ITEM_SAMPLE_OFFSET         = "SOFFS";
     protected static final String    ITEM_PLAYRATE              = "PLAYRATE";
+    protected static final String    ITEM_VOLPAN                = "VOLPAN";
     protected static final String    ITEM_LOOP                  = "LOOP";
     protected static final String    CHUNK_ITEM_SOURCE          = "SOURCE";
     protected static final String    SOURCE_HASDATA             = "HASDATA";
