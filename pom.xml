@@ -173,8 +173,7 @@
 					<name>${project.name}</name>
 					<appVersion>${project.version}</appVersion>
 					<copyright>(c) 2023-2026 by ${project.organization.name}</copyright>
-					<description>A tool to convert from/to a specific DAW project format
-						to/from generic dawproject.</description>
+					<description>A tool to convert from/to a specific DAW project format to/from generic dawproject.</description>
 					<vendor>${project.organization.name}</vendor>
 					<licenseFile>LICENSE</licenseFile>
 				</configuration>
@@ -205,6 +204,13 @@
 								src/main/resources/de/mossgrabers/projectconverter/images/AppIcon.png</icon>
 						</configuration>
 					</execution>
+					<execution>
+						<id>linux-rpm</id>
+						<configuration>
+							<type>RPM</type>
+							<icon>src/main/resources/de/mossgrabers/convertwithmoss/images/AppIcon.png</icon>
+						</configuration>
+					</execution>
 				</executions>
 			</plugin>
 
@@ -214,7 +220,7 @@
 				<artifactId>versions-maven-plugin</artifactId>
 				<version>2.25.1</version>
 				<configuration>
-					<ignoredVersions>.*-M.*,.*-alpha.*,.*-beta.*,.*-ea.*</ignoredVersions>
+					<ignoredVersions>.*-M.*,.*-alpha.*,.*-beta.*,.*-ea.*,.*-RC.*</ignoredVersions>
 					<generateBackupPoms>false</generateBackupPoms>
 				</configuration>
 			</plugin>
