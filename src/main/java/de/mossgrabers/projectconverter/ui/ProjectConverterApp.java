@@ -291,6 +291,7 @@ public class ProjectConverterApp extends AbstractFrame implements INotifier
         this.traversalManager.add (this.enableDarkMode);
 
         this.traversalManager.register (this.getStage ());
+        TraversalManager.enable (this.traversalManager);
     }
 
 
