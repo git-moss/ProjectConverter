@@ -89,6 +89,7 @@ import de.mossgrabers.projectconverter.format.reaper.model.Node;
 import de.mossgrabers.projectconverter.format.reaper.model.ReaperMidiEvent;
 import de.mossgrabers.projectconverter.format.reaper.model.ReaperProject;
 import de.mossgrabers.projectconverter.format.reaper.model.VstChunkHandler;
+import de.mossgrabers.projectconverter.utils.Mp4AudioInfo;
 import de.mossgrabers.tools.FileUtils;
 import de.mossgrabers.tools.ui.BasicConfig;
 import de.mossgrabers.tools.ui.Functions;
@@ -633,7 +634,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         // Convert all FX devices
         channel.devices = this.convertDevices (mediaFilesMap, track, trackChunk, ReaperTags.CHUNK_FXCHAIN, folderStructure, beatsAndTime.tempoEnvelope);
 
-        final Set<ContentType> trackTypes = this.convertClips (dawProject, mediaFilesMap, trackLanes, trackChunk, sourcePath, beatsAndTime);
+        final Set<ContentType> trackTypes = this.convertClips (mediaFilesMap, trackLanes, trackChunk, sourcePath, beatsAndTime);
 
         if (auxReceive.isEmpty ())
             // Reaper tracks are always hybrid but try to set only the necessary type
@@ -862,56 +863,58 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
     }
 
 
+    /**
+     * Convert a plug-in parameter envelope (PARMENV) into an automation lane of the track. Curved
+     * point shapes are converted to linear ones since DAWproject only supports linear and hold.
+     * Disabled envelopes and automation items are not supported.
+     *
+     * @param track The track which contains the plug-in
+     * @param device The plug-in
+     * @param paramEnvChunk The envelope chunk
+     * @param folderStructure The folder structure
+     * @param tempoEnvelope The project tempo map, to convert the point positions to beats
+     */
     private void createAutomationParameters (final Track track, final Device device, final Chunk paramEnvChunk, final FolderStructure folderStructure, final List<TempoChange> tempoEnvelope)
     {
         final String identifier = getParam (paramEnvChunk, 0, "");
-        final String [] idParts = identifier.split (":", 2);
-        if (paramEnvChunk.getChildNode ("POOLEDENVINST").isPresent () || getIntParam (paramEnvChunk.getChildNode ("ACT"), 1) == 0)
-        {
-            this.notifier.logError ("IDS_NOTIFY_UNSUPPORTED_PLUGIN_AUTOMATION", device.deviceName, identifier);
-            return;
-        }
-        int paramID;
-        try
-        {
-            if (device instanceof Vst3Plugin || device instanceof ClapPlugin)
-            {
-                if (idParts.length < 2)
-                    throw new NumberFormatException ();
-                paramID = idParts[1].startsWith ("-") ? Integer.parseInt (idParts[1]) : Integer.parseUnsignedInt (idParts[1]);
-            }
-            else
-            {
-                paramID = Integer.parseInt (idParts[0]);
-                if (paramID < 0 || idParts.length > 1 && !idParts[1].startsWith ("_"))
-                    throw new NumberFormatException ();
-            }
-        }
-        catch (final NumberFormatException _)
+        if (paramEnvChunk.getChildNode (ReaperTags.ENVELOPE_POOLED_INSTANCE).isPresent () || getIntParam (paramEnvChunk.getChildNode (ReaperTags.ENVELOPE_ACTIVE), 1) == 0)
         {
             this.notifier.logError ("IDS_NOTIFY_UNSUPPORTED_PLUGIN_AUTOMATION", device.deviceName, identifier);
             return;
         }
 
-        final List<Node> pointNodes = paramEnvChunk.getChildNodes (ReaperTags.ENVELOPE_POINT);
-        final int defaultShape;
+        final int paramID;
+        final double minimum;
+        final double maximum;
+        final double defaultValue;
+        final List<RealPoint> points = new ArrayList<> ();
+        boolean hasCurves = false;
         try
         {
-            for (int i = 1; i <= 3; i++)
-                if (!Double.isFinite (Double.parseDouble (paramEnvChunk.getParameters ().get (i))))
-                    throw new NumberFormatException ();
-            final Optional<Node> defaultShapeNode = paramEnvChunk.getChildNode ("DEFSHAPE");
-            defaultShape = defaultShapeNode.isPresent () ? Integer.parseInt (defaultShapeNode.get ().getParameters ().get (0)) : 0;
-            for (final Node pointNode: pointNodes)
+            paramID = parseParameterID (device, identifier);
+            final List<String> envelopeParameters = paramEnvChunk.getParameters ();
+            minimum = parseFiniteDouble (envelopeParameters.get (1));
+            maximum = parseFiniteDouble (envelopeParameters.get (2));
+            defaultValue = parseFiniteDouble (envelopeParameters.get (3));
+
+            final Optional<Node> defaultShapeNode = paramEnvChunk.getChildNode (ReaperTags.ENVELOPE_DEFAULT_SHAPE);
+            final int defaultShape = defaultShapeNode.isPresent () ? Integer.parseInt (defaultShapeNode.get ().getParameters ().get (0)) : 0;
+            for (final Node pointNode: paramEnvChunk.getChildNodes (ReaperTags.ENVELOPE_POINT))
             {
                 final List<String> values = pointNode.getParameters ();
-                if (!Double.isFinite (Double.parseDouble (values.get (0))) || !Double.isFinite (Double.parseDouble (values.get (1))))
-                    throw new NumberFormatException ();
                 int shape = values.size () > 2 ? Integer.parseInt (values.get (2)) : defaultShape;
                 if (shape == -1)
                     shape = defaultShape;
+                // Shapes: 0 = linear, 1 = square, 2 = slow start/end, 3 = fast start, 4 = fast
+                // end, 5 = bezier
                 if (shape != 0 && shape != 1)
-                    throw new NumberFormatException ();
+                    hasCurves = true;
+
+                final RealPoint point = new RealPoint ();
+                point.interpolation = shape == 1 ? Interpolation.HOLD : Interpolation.LINEAR;
+                point.time = Double.valueOf (TempoConverter.secondsToBeats (parseFiniteDouble (values.get (0)), tempoEnvelope));
+                point.value = Double.valueOf (parseFiniteDouble (values.get (1)));
+                points.add (point);
             }
         }
         catch (final NumberFormatException | IndexOutOfBoundsException _)
@@ -920,29 +923,55 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
             return;
         }
 
-        final RealParameter param = Utility.createRealParameter (Unit.LINEAR, getDoubleParam (paramEnvChunk, 1, 0), getDoubleParam (paramEnvChunk, 2, 0), getDoubleParam (paramEnvChunk, 3, 0));
+        if (hasCurves)
+            this.notifier.log ("IDS_NOTIFY_CURVED_ENVELOPE_AS_LINEAR", device.deviceName, identifier);
+
+        final RealParameter param = Utility.createRealParameter (Unit.LINEAR, minimum, maximum, defaultValue);
         param.parameterID = Integer.valueOf (paramID);
         device.automatedParameters.add (param);
 
-        final Lanes lanes = folderStructure.trackLanesMap.get (track);
-
         final Points envelope = new Points ();
-        lanes.lanes.add (envelope);
         envelope.timeUnit = TimeUnit.BEATS;
         envelope.unit = Unit.LINEAR;
         envelope.target.parameter = param;
+        envelope.points.addAll (points);
+        folderStructure.trackLanesMap.get (track).lanes.add (envelope);
+    }
 
-        for (final Node pointNode: pointNodes)
+
+    /**
+     * Get the parameter ID from the identifier of a parameter envelope. VST 3 and CLAP use
+     * 'index:ID', VST 2 uses the index which might be followed by ':_' and more text.
+     *
+     * @param device The plug-in
+     * @param identifier The identifier
+     * @return The parameter ID
+     * @throws NumberFormatException The identifier is not valid for the type of plug-in
+     */
+    private static int parseParameterID (final Device device, final String identifier)
+    {
+        final String [] idParts = identifier.split (":", 2);
+        if (device instanceof Vst3Plugin || device instanceof ClapPlugin)
         {
-            final RealPoint point = new RealPoint ();
-            int shape = getIntParam (pointNode, 2, defaultShape);
-            if (shape == -1)
-                shape = defaultShape;
-            point.interpolation = shape == 0 ? Interpolation.LINEAR : Interpolation.HOLD;
-            point.time = Double.valueOf (TempoConverter.secondsToBeats (getDoubleParam (pointNode, 0, 0), tempoEnvelope));
-            point.value = Double.valueOf (getDoubleParam (pointNode, 1, 0));
-            envelope.points.add (point);
+            if (idParts.length < 2)
+                throw new NumberFormatException ();
+            // Reaper writes the 32-bit IDs unsigned
+            return idParts[1].startsWith ("-") ? Integer.parseInt (idParts[1]) : Integer.parseUnsignedInt (idParts[1]);
         }
+
+        final int paramID = Integer.parseInt (idParts[0]);
+        if (paramID < 0 || idParts.length > 1 && !idParts[1].startsWith ("_"))
+            throw new NumberFormatException ();
+        return paramID;
+    }
+
+
+    private static double parseFiniteDouble (final String value)
+    {
+        final double result = Double.parseDouble (value);
+        if (!Double.isFinite (result))
+            throw new NumberFormatException ();
+        return result;
     }
 
 
@@ -1068,7 +1097,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
      * @return The type of converted clips
      * @throws ParseException Could not parse the track info
      */
-    private Set<ContentType> convertClips (final DawProjectContainer dawProject, final Map<String, File> mediaFilesMap, final Lanes trackLanes, final Chunk trackChunk, final File sourcePath, final BeatsAndTime beatsAndTime) throws ParseException
+    private Set<ContentType> convertClips (final Map<String, File> mediaFilesMap, final Lanes trackLanes, final Chunk trackChunk, final File sourcePath, final BeatsAndTime beatsAndTime) throws ParseException
     {
         final Set<ContentType> contentTypes = new HashSet<> ();
 
@@ -1084,7 +1113,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
             if (node instanceof final Chunk itemChunk)
             {
-                final Clip clip = this.convertClip (dawProject, mediaFilesMap, itemChunk, sourcePath, beatsAndTime, contentTypes, () -> this.doNotCompressAudioFiles.isSelected ());
+                final Clip clip = this.convertClip (mediaFilesMap, itemChunk, sourcePath, beatsAndTime, contentTypes, () -> this.doNotCompressAudioFiles.isSelected ());
                 if (clip != null)
                     clips.clips.add (clip);
             }
@@ -1107,7 +1136,6 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
     /**
      * Parse one item clip.
      *
-     * @param dawProject The project being populated
      * @param mediaFilesMap Map to collect media files
      * @param itemChunk The item chunk to parse
      * @param sourcePath The path of the source project file
@@ -1117,7 +1145,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
      * @return The clip
      * @throws ParseException Could not parse a clip
      */
-    private Clip convertClip (final DawProjectContainer dawProject, final Map<String, File> mediaFilesMap, final Chunk itemChunk, final File sourcePath, final BeatsAndTime beatsAndTime, final Set<ContentType> contentTypes, final BooleanSupplier noCompression) throws ParseException
+    private Clip convertClip (final Map<String, File> mediaFilesMap, final Chunk itemChunk, final File sourcePath, final BeatsAndTime beatsAndTime, final Set<ContentType> contentTypes, final BooleanSupplier noCompression) throws ParseException
     {
         final Clip clip = new Clip ();
 
@@ -1182,19 +1210,12 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                             contentTypes.add (ContentType.NOTES);
                             break;
 
-                        case "WAVE", "FLAC", "VIDEO":
-                            final boolean videoSource = "VIDEO".equals (clipType);
-                            final Audio audio = this.convertAudio (mediaFilesMap, sourceChunk, sourcePath, !videoSource, noCompression.getAsBoolean ());
+                        case "WAVE", "FLAC", ReaperTags.SOURCE_TYPE_VIDEO:
+                            final Audio audio = this.convertAudio (mediaFilesMap, sourceChunk, sourcePath, ReaperTags.SOURCE_TYPE_VIDEO.equals (clipType), noCompression.getAsBoolean ());
                             if (audio == null)
                                 return null;
                             internalClip.content = audio;
-                            if (videoSource)
-                            {
-                                dawProject.getAudioWithUnknownMetadata ().add (audio);
-                                loopLength = -1;
-                            }
-                            else
-                                loopLength = handleTime (beatsAndTime, audio.duration, false);
+                            loopLength = handleTime (beatsAndTime, audio.duration, false);
                             contentTypes.add (ContentType.AUDIO);
                             break;
 
@@ -1205,9 +1226,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                     }
 
                     final boolean isLooped = getIntParam (itemChunk.getChildNode (ReaperTags.ITEM_LOOP), 0) > 0;
-                    if (isLooped && loopLength < 0)
-                        this.notifier.logError ("IDS_NOTIFY_VIDEO_LOOP_UNSUPPORTED", clip.name == null ? "" : clip.name);
-                    else if (isLooped)
+                    if (isLooped)
                     {
                         clip.loopStart = Double.valueOf (0);
                         clip.loopEnd = Double.valueOf (loopLength);
@@ -1347,12 +1366,12 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
      * @param mediaFilesMap Map to collect media files
      * @param sourceChunk The audio source chunk
      * @param sourcePath The path of the source project file
-     * @param readMetadata Whether to read audio metadata from the file
+     * @param isVideo True if the source is a video file, from which only the audio is used
      * @param noCompression Whether to leave the media file external
-     * @return The created Audio clip object
+     * @return The created Audio clip object, null if the clip cannot be used
      * @throws ParseException Could not retrieve audio file format
      */
-    private Audio convertAudio (final Map<String, File> mediaFilesMap, final Chunk sourceChunk, final File sourcePath, final boolean readMetadata, final boolean noCompression) throws ParseException
+    private Audio convertAudio (final Map<String, File> mediaFilesMap, final Chunk sourceChunk, final File sourcePath, final boolean isVideo, final boolean noCompression) throws ParseException
     {
         final Optional<Node> waveFileOptional = sourceChunk.getChildNode (ReaperTags.SOURCE_FILE);
         if (waveFileOptional.isEmpty ())
@@ -1381,13 +1400,55 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
             this.notifier.logError ("IDS_NOTIFY_AUDIO_FILE_NOT_FOUND", sourceFile.getAbsolutePath ());
         else
         {
-            if (readMetadata)
+            if (isVideo)
+            {
+                if (!this.setVideoAttributes (filename, audio, sourceFile))
+                    return null;
+            }
+            else
                 this.setAudioAttributes (filename, audio, sourceFile);
             if (!noCompression)
                 mediaFilesMap.put (audio.file.path, sourceFile);
         }
 
         return audio;
+    }
+
+
+    /**
+     * Set the attributes of the audio track of a video file. Only MP4 and QuickTime files are
+     * supported.
+     *
+     * @param filename The name of the file for logging
+     * @param audio The audio element to fill
+     * @param sourceFile The video file
+     * @return True if the attributes were read, false if the video cannot be used
+     */
+    private boolean setVideoAttributes (final String filename, final Audio audio, final File sourceFile)
+    {
+        final Mp4AudioInfo info;
+        try
+        {
+            info = Mp4AudioInfo.read (sourceFile);
+        }
+        catch (final IOException _)
+        {
+            this.notifier.logError ("IDS_NOTIFY_UNKNOWN_VIDEO_FORMAT", filename);
+            return false;
+        }
+
+        if (info == null)
+        {
+            this.notifier.logError ("IDS_NOTIFY_VIDEO_WITHOUT_AUDIO", filename);
+            return false;
+        }
+
+        audio.channels = info.getChannels ();
+        audio.sampleRate = info.getSampleRate ();
+        audio.duration = info.getDuration ();
+        if (audio.duration == -1)
+            this.notifier.logError ("IDS_NOTIFY_NO_AUDIO_FILE_LENGTH", filename);
+        return true;
     }
 
 

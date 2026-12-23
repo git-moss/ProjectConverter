@@ -133,7 +133,7 @@ Range markers are not supported.
 ### Video Items
 
 * Video clips from DAWproject to Reaper, including simple warps
-* Reaper video sources exported as DAWproject audio clips, without file metadata
+* Reaper video items exported as DAWproject audio clips with the audio of the video (MP4 and QuickTime files only)
 
 ### Automation
 
@@ -156,9 +156,9 @@ Range markers are not supported.
 * Currently, the following features of the DAWproject format are not supported:
 	* Built-in devices.
 	* AU plugins.
-	* Video-specific edits from Reaper to DAWproject. Video source audio is exported without file metadata, which may not be accepted by every DAW; looping cannot be preserved without the source duration.
+	* Video from Reaper to DAWproject: only the audio of MP4 and QuickTime files is exported. Video items in other formats or without audio are skipped.
 	* Modulation envelope on Panorama on sends.
-	* Plug-in automation items, curved envelopes, and disabled envelopes. VST export supports normalized real-valued parameters with linear or hold points; beat-based VST automation with tempo changes is not exported. When importing from Reaper, automation point positions are converted to beats; interpolation between points can change across tempo changes, and some DAWs may not correctly import tempo automation. VST 3 export relies on Reaper resolving parameter IDs when the plug-in is available; verify the automation after opening the project, especially if a plug-in or parameter is missing.
+	* Plug-in automation items, curved envelopes, and disabled envelopes. VST export supports normalized real-valued parameters with linear or hold points; like all other positions, automation points in beats are converted with the start tempo. When importing from Reaper, automation point positions are converted to beats; interpolation between points can change across tempo changes, and some DAWs may not correctly import tempo automation. VST 3 export relies on Reaper resolving parameter IDs when the plug-in is available; verify the automation after opening the project, especially if a plug-in or parameter is missing.
 	* MIDI parameter envelopes.
 	* Complex routings (beyond normal sends).
 	* Continuous tempo changes.
@@ -174,8 +174,15 @@ Range markers are not supported.
 
 * New: Improved layout
 * New: Added support for MP3 and FLAC
+* New: VST 2 and VST 3 parameter automation is converted in both directions (thanks to Stefan Buhrmester).
+* New: Video clips are converted from DAWproject to Reaper.
+* New: Video items of a Reaper project are converted to audio clips with the audio of the video (MP4 and QuickTime files).
 * Fixed: Reaper project as a source without a tempo timeline did crash.
-* Fixed: Old Reaper projects without a top level folder structure had missing tracks.  
+* Fixed: Old Reaper projects without a top level folder structure had missing tracks.
+* Fixed: Linear tempo changes from Reaper started one tempo point too late, which moved clips in projects with tempo ramps.
+* Fixed: Time units set on lanes and warps of a DAWproject were ignored.
+* Fixed: Automation in nested lanes of a DAWproject was ignored.
+* Fixed: Media files with an absolute path in a DAWproject were not found.  
 
 ### 1.2.14
 

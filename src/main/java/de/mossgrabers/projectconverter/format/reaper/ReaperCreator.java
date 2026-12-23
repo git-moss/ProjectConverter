@@ -30,8 +30,8 @@ import java.util.UUID;
 import com.bitwig.dawproject.BoolParameter;
 import com.bitwig.dawproject.Channel;
 import com.bitwig.dawproject.ContentType;
-import com.bitwig.dawproject.Lane;
 import com.bitwig.dawproject.Interpolation;
+import com.bitwig.dawproject.Lane;
 import com.bitwig.dawproject.MetaData;
 import com.bitwig.dawproject.MixerRole;
 import com.bitwig.dawproject.Parameter;
@@ -117,7 +117,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
         MEDIA_FILE_TYPES.put ("wav", "WAVE");
         MEDIA_FILE_TYPES.put ("flac", "FLAC");
-        MEDIA_FILE_TYPES.put ("mp4", "VIDEO");
+        MEDIA_FILE_TYPES.put ("mp4", ReaperTags.SOURCE_TYPE_VIDEO);
     }
 
 
@@ -460,6 +460,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
      * @param mediaFiles Access to additional media files
      * @param masterTrack The master track
      * @param rootChunk The root chunk to add the information
+     * @param parameters The parameters
      * @throws IOException Units must be linear
      */
     private void convertMaster (final IMediaFiles mediaFiles, final Track masterTrack, final Chunk rootChunk, final Parameters parameters) throws IOException
@@ -560,6 +561,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
      * @param isTrackActive Is the track active?
      * @param parentChunk The chunk where to add the data
      * @param fxChainName The name of the FX chain chunk
+     * @param parameters The parameters, the automated VST parameters are registered there
      * @throws IOException Could not create the VST chunks
      */
     private void convertDevices (final IMediaFiles mediaFiles, final List<Device> devices, final boolean isTrackActive, final Chunk parentChunk, final String fxChainName, final Parameters parameters) throws IOException
@@ -1037,7 +1039,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         addNode (itemChunk, ReaperTags.ITEM_PLAYRATE, String.format (Locale.US, "%.6f", Double.valueOf (playRate)), "1", "0.000", "-1");
 
         final String extension = filename.substring (filename.lastIndexOf (".") + 1).toLowerCase (Locale.ROOT);
-        final String sourceType = media instanceof Video ? "VIDEO" : MEDIA_FILE_TYPES.getOrDefault (extension, "WAVE");
+        final String sourceType = media instanceof Video ? ReaperTags.SOURCE_TYPE_VIDEO : MEDIA_FILE_TYPES.getOrDefault (extension, "WAVE");
         final Chunk sourceChunk = addChunk (itemChunk, ReaperTags.CHUNK_ITEM_SOURCE, sourceType);
         addNode (sourceChunk, ReaperTags.SOURCE_FILE, sourceFile.getName ());
     }
@@ -1377,7 +1379,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         final DeviceParameter deviceParameter = parameters.deviceParameters.get (envelope.target.parameter);
         if (deviceParameter != null)
         {
-            this.createDeviceEnvelope (project, deviceParameter, envelope, sourceIsBeats, parameters);
+            this.createDeviceEnvelope (deviceParameter, envelope, sourceIsBeats, parameters);
             return;
         }
         if (channel.devices != null)
@@ -1441,7 +1443,17 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
     }
 
 
-    private void createDeviceEnvelope (final Project project, final DeviceParameter mapping, final Points envelope, final boolean sourceIsBeats, final Parameters parameters)
+    /**
+     * Create a Reaper parameter envelope (PARMENV) for an automated VST 2 or VST 3 parameter. Only
+     * normalized parameters in the range of [0..1] with linear or hold points are supported. The
+     * envelope is added right after the plug-in in its FX chain.
+     *
+     * @param mapping The plug-in and FX chain to which the parameter belongs
+     * @param envelope The automation envelope
+     * @param sourceIsBeats True if the time of the points is in beats otherwise seconds
+     * @param parameters The parameters
+     */
+    private void createDeviceEnvelope (final DeviceParameter mapping, final Points envelope, final boolean sourceIsBeats, final Parameters parameters)
     {
         final Parameter parameter = envelope.target.parameter;
         final String id = parameter.parameterID == null ? "?" : parameter.parameterID.toString ();
@@ -1451,8 +1463,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
             envelope.unit != null && envelope.unit != Unit.NORMALIZED && envelope.unit != Unit.LINEAR ||
             realParameter.unit == Unit.LINEAR && (realParameter.min == null || realParameter.max == null) ||
             realParameter.min != null && realParameter.min.doubleValue () != 0 ||
-            realParameter.max != null && realParameter.max.doubleValue () != 1 ||
-            sourceIsBeats && hasTempoAutomation (project))
+            realParameter.max != null && realParameter.max.doubleValue () != 1)
         {
             this.notifier.logError ("IDS_NOTIFY_UNSUPPORTED_PLUGIN_AUTOMATION", mapping.device.deviceName, id);
             return;
@@ -1468,12 +1479,12 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
             }
 
         final Chunk chunk = new Chunk ();
-        // REAPER resolves VST3 IDs on load; an invalid index avoids targeting parameter 0 if
-        // the plug-in does not contain the ID.
+        // Reaper resolves VST 3 IDs on load; an invalid index avoids targeting parameter 0 if
+        // the plug-in does not contain the ID
         final String identifier = mapping.device instanceof Vst3Plugin ? Integer.MAX_VALUE + ":" + id : id;
         setNode (chunk, ReaperTags.FXCHAIN_PARAMETER_ENVELOPE, identifier, "0", "1", "0.5");
-        addNode (chunk, "ACT", "1", "-1");
-        addNode (chunk, "VIS", "1", "1", "1");
+        addNode (chunk, ReaperTags.ENVELOPE_ACTIVE, "1", "-1");
+        addNode (chunk, ReaperTags.ENVELOPE_VISIBLE, "1", "1", "1");
         for (final Point point: envelope.points)
         {
             final RealPoint realPoint = (RealPoint) point;
@@ -1482,28 +1493,6 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         }
         final List<Node> nodes = mapping.fxChain.getChildNodes ();
         nodes.add (nodes.indexOf (mapping.pluginNode) + 1, chunk);
-    }
-
-
-    private static boolean hasTempoAutomation (final Project project)
-    {
-        return project.arrangement != null && (project.arrangement.tempoAutomation != null ||
-            project.transport != null && project.transport.tempo != null && hasTempoAutomation (project.arrangement.lanes, project.transport.tempo));
-    }
-
-
-    private static boolean hasTempoAutomation (final Lanes lanes, final Parameter tempo)
-    {
-        if (lanes == null)
-            return false;
-        for (final Timeline timeline: lanes.lanes)
-        {
-            if (timeline instanceof final Points points && points.target != null && points.target.parameter == tempo)
-                return true;
-            if (timeline instanceof final Lanes nested && hasTempoAutomation (nested, tempo))
-                return true;
-        }
-        return false;
     }
 
 
@@ -1842,20 +1831,28 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
     private static class Parameters
     {
-        private Points                    tempoEnvelope;
-        private Points                    signatureEnvelope;
-        private Double                    tempo;
-        private int                       numerator;
-        private int                       denominator;
-        private final Set<String>         mediaFilePaths = new HashSet<> ();
-        private boolean                   destinationIsBeats;
+        private Points                                tempoEnvelope;
+        private Points                                signatureEnvelope;
+        private Double                                tempo;
+        private int                                   numerator;
+        private int                                   denominator;
+        private final Set<String>                     mediaFilePaths   = new HashSet<> ();
+        private boolean                               destinationIsBeats;
 
-        private final Map<Track, Chunk>   chunkMapping   = new HashMap<> ();
-        private final Map<Channel, Track> channelMapping = new HashMap<> ();
-        private final Map<Track, Integer> trackMapping   = new HashMap<> ();
+        private final Map<Track, Chunk>               chunkMapping     = new HashMap<> ();
+        private final Map<Channel, Track>             channelMapping   = new HashMap<> ();
+        private final Map<Track, Integer>             trackMapping     = new HashMap<> ();
         private final Map<Parameter, DeviceParameter> deviceParameters = new HashMap<> ();
     }
 
+
+    /**
+     * Where an automated plug-in parameter needs to be written to.
+     *
+     * @param device The plug-in
+     * @param fxChain The FX chain which contains the plug-in
+     * @param pluginNode The node of the plug-in in the FX chain
+     */
     private record DeviceParameter (Device device, Chunk fxChain, Node pluginNode)
     {
     }

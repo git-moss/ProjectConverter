@@ -52,6 +52,10 @@ public class ReaperTags
     protected static final String    TRACK_MUTE_ENVELOPE        = "MUTEENV";
     protected static final String    TRACK_AUX_ENVELOPE         = "AUXVOLENV";
     protected static final String    ENVELOPE_POINT             = "PT";
+    protected static final String    ENVELOPE_ACTIVE            = "ACT";
+    protected static final String    ENVELOPE_VISIBLE           = "VIS";
+    protected static final String    ENVELOPE_DEFAULT_SHAPE     = "DEFSHAPE";
+    protected static final String    ENVELOPE_POOLED_INSTANCE   = "POOLEDENVINST";
 
     protected static final String    CHUNK_ITEM                 = "ITEM";
     protected static final String    ITEM_NAME                  = "NAME";
@@ -67,6 +71,7 @@ public class ReaperTags
     protected static final String    CHUNK_ITEM_SOURCE          = "SOURCE";
     protected static final String    SOURCE_HASDATA             = "HASDATA";
     protected static final String    SOURCE_FILE                = "FILE";
+    protected static final String    SOURCE_TYPE_VIDEO          = "VIDEO";
 
     protected static final String    CHUNK_FXCHAIN              = "FXCHAIN";
     protected static final String    FXCHAIN_BYPASS             = "BYPASS";
