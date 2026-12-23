@@ -867,8 +867,8 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
         final boolean isMidiClip = clip.content instanceof Notes;
 
-        final Double fadeIn = handleTime (clip.fadeInTime, destinationIsBeats, parameters);
-        final Double fadeOut = handleTime (clip.fadeOutTime, destinationIsBeats, parameters);
+        final Double fadeIn = handleTime (clip.fadeInTime, clipsIsBeats, parameters);
+        final Double fadeOut = handleTime (clip.fadeOutTime, clipsIsBeats, parameters);
         final Chunk itemChunk = createClipChunk (trackChunk, clip.name, start, clipDuration, isMidiClip ? 0 : offset, fadeIn, fadeOut, parentClip.mute || clip.enable != null && !clip.enable.booleanValue ());
 
         if (parentClip.comment != null && !parentClip.comment.isBlank ())
@@ -877,19 +877,19 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         if (isMidiClip)
             convertMIDI (itemChunk, parameters.tempo, clip, (Notes) clip.content, clipDuration, offset, destinationIsBeats, clipContentIsBeats);
         else if (clip.content instanceof final Audio audio)
-            this.convertLoopedMedia (trackChunk, clip, audio, null, parentClip, clipContentIsBeats, parameters, destinationIsBeats, start, clipDuration, offset, itemChunk);
+            this.convertLoopedMedia (trackChunk, clip, audio, null, parentClip, clipContentIsBeats, parameters, clipsIsBeats, start, clipDuration, offset, itemChunk);
         else if (clip.content instanceof final Video video)
-            this.convertLoopedMedia (trackChunk, clip, video, null, parentClip, clipContentIsBeats, parameters, destinationIsBeats, start, clipDuration, offset, itemChunk);
+            this.convertLoopedMedia (trackChunk, clip, video, null, parentClip, clipContentIsBeats, parameters, clipsIsBeats, start, clipDuration, offset, itemChunk);
         else if (clip.content instanceof final Warps warps)
-            this.convertLoopedMedia (trackChunk, clip, null, warps, parentClip, clipContentIsBeats, parameters, destinationIsBeats, start, clipDuration, offset, itemChunk);
+            this.convertLoopedMedia (trackChunk, clip, null, warps, parentClip, clipContentIsBeats, parameters, clipsIsBeats, start, clipDuration, offset, itemChunk);
         else if (clip.content instanceof final Lanes lanes)
             for (final Timeline trackTimeline: lanes.lanes)
                 switch (trackTimeline)
                 {
                     case final Notes notes -> convertMIDI (itemChunk, parameters.tempo, clip, notes, clipDuration, offset, destinationIsBeats, clipContentIsBeats);
-                    case final Audio audio -> this.convertLoopedMedia (trackChunk, clip, audio, null, parentClip, clipContentIsBeats, parameters, destinationIsBeats, start, clipDuration, offset, itemChunk);
-                    case final Video video -> this.convertLoopedMedia (trackChunk, clip, video, null, parentClip, clipContentIsBeats, parameters, destinationIsBeats, start, clipDuration, offset, itemChunk);
-                    case final Warps warps -> this.convertLoopedMedia (trackChunk, clip, null, warps, parentClip, clipContentIsBeats, parameters, destinationIsBeats, start, clipDuration, offset, itemChunk);
+                    case final Audio audio -> this.convertLoopedMedia (trackChunk, clip, audio, null, parentClip, clipContentIsBeats, parameters, clipsIsBeats, start, clipDuration, offset, itemChunk);
+                    case final Video video -> this.convertLoopedMedia (trackChunk, clip, video, null, parentClip, clipContentIsBeats, parameters, clipsIsBeats, start, clipDuration, offset, itemChunk);
+                    case final Warps warps -> this.convertLoopedMedia (trackChunk, clip, null, warps, parentClip, clipContentIsBeats, parameters, clipsIsBeats, start, clipDuration, offset, itemChunk);
                     case final Points points when points.target != null && points.target.expression != null -> this.notifier.logError ("IDS_NOTIFY_UNSUPPORTED_ENVELOPE", points.target.expression.name ());
                     default -> this.notifier.logError ("IDS_NOTIFY_UNSUPPORTED_CLIP_TYPE", trackTimeline.getClass ().getName ());
                 }
@@ -898,7 +898,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
     }
 
 
-    private void convertLoopedMedia (final Chunk trackChunk, final Clip clip, final MediaFile media, final Warps warps, final ParentClip parentClip, final boolean clipContentIsBeats, final Parameters parameters, final boolean isBeats, final double clipStart, final double clipDuration, final double clipOffset, final Chunk firstItemChunk)
+    private void convertLoopedMedia (final Chunk trackChunk, final Clip clip, final MediaFile media, final Warps warps, final ParentClip parentClip, final boolean clipContentIsBeats, final Parameters parameters, final boolean clipsIsBeats, final double clipStart, final double clipDuration, final double clipOffset, final Chunk firstItemChunk)
     {
         double start = clipStart;
         final double loopDuration = parentClip.loopEnd - parentClip.loopStart;
@@ -923,8 +923,8 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
             if (start + duration > end)
                 duration = end - start;
 
-            final Double fadeIn = handleTime (clip.fadeInTime, isBeats, parameters);
-            final Double fadeOut = handleTime (clip.fadeOutTime, isBeats, parameters);
+            final Double fadeIn = handleTime (clip.fadeInTime, clipsIsBeats, parameters);
+            final Double fadeOut = handleTime (clip.fadeOutTime, clipsIsBeats, parameters);
             itemChunk = createClipChunk (trackChunk, clip.name, start, duration, clipOffset, fadeIn, fadeOut, parentClip.mute || clip.enable != null && !clip.enable.booleanValue ());
         }
     }
@@ -1068,55 +1068,73 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
         final List<ReaperMidiEvent> events = new ArrayList<> ();
 
-        // Notes need to be beats base in Reaper!
+        // Notes need to be beats base in Reaper! The play start (offset) and the loop are in the
+        // time of the clip content, the notes are written relative to the start of the item
         final double clipDurationInBeats = handleTime (clipDuration, clipDurationIsBeats, true, tempo);
-        final double clipOffsetInBeats = handleTime (clipOffset, false, true, tempo);
-        final double loopStartInBeats = clip.loopStart == null ? 0 : handleTime (clip.loopStart.doubleValue (), clipContentIsBeats, true, tempo);
-        final double loopEndInBeats = clip.loopEnd == null ? clipDurationInBeats : handleTime (clip.loopEnd.doubleValue (), clipContentIsBeats, true, tempo);
-        final double loopDurationInBeats = loopEndInBeats - loopStartInBeats;
+        double playStartInBeats = handleTime (clipOffset, clipDurationIsBeats, true, tempo);
 
-        // Create all note on and off events for notes before the start of the loop, collect notes
-        // in the loop
-        final List<Note> notesInLoop = new ArrayList<> ();
-        for (final Note note: notes.notes)
+        if (clip.loopStart == null || clip.loopEnd == null)
         {
-            // Time is always in beats for MIDI events!
-            final double noteStartInBeats = handleTime (note.time.doubleValue (), clipContentIsBeats, true, tempo);
-            if (noteStartInBeats < loopStartInBeats)
-            {
-                final double noteDurationInBeats = handleTime (note.duration.doubleValue (), clipContentIsBeats, true, tempo);
-                createNoteEvent (events, note, noteStartInBeats - clipOffsetInBeats, noteDurationInBeats);
-            }
-            else if (noteStartInBeats < loopEndInBeats)
-                notesInLoop.add (note);
+            // Not looped: the visible range of the content starts at the play start
+            addNoteEvents (events, notes, clipContentIsBeats, tempo, playStartInBeats, playStartInBeats + clipDurationInBeats, -playStartInBeats, clipDurationInBeats);
         }
-
-        // Fill in notes inside of the loop until the end of the clip
-        double offset = 0;
-        while (offset < clipDurationInBeats)
+        else
         {
-            final double offsetLoopEndInBeats = offset + loopDurationInBeats;
-            for (final Note note: notesInLoop)
+            final double loopStartInBeats = handleTime (clip.loopStart.doubleValue (), clipContentIsBeats, true, tempo);
+            final double loopEndInBeats = handleTime (clip.loopEnd.doubleValue (), clipContentIsBeats, true, tempo);
+            final double loopDurationInBeats = loopEndInBeats - loopStartInBeats;
+            if (loopDurationInBeats <= 0)
             {
-                final double noteStartInBeats = offset + handleTime (note.time.doubleValue (), clipContentIsBeats, true, tempo);
-                if (noteStartInBeats < clipDurationInBeats)
-                {
-                    double noteDurationInBeats = handleTime (note.duration.doubleValue (), clipContentIsBeats, true, tempo);
-                    // Clip notes at the end of the loop
-                    if (noteStartInBeats + noteDurationInBeats > offsetLoopEndInBeats)
-                        noteDurationInBeats = offsetLoopEndInBeats - noteStartInBeats;
-                    // Clip notes at the end of the clip
-                    if (noteStartInBeats + noteDurationInBeats > clipDurationInBeats)
-                        noteDurationInBeats = clipDurationInBeats - noteStartInBeats;
-                    createNoteEvent (events, note, noteStartInBeats - clipOffsetInBeats, noteDurationInBeats);
-                }
+                addNoteEvents (events, notes, clipContentIsBeats, tempo, playStartInBeats, playStartInBeats + clipDurationInBeats, -playStartInBeats, clipDurationInBeats);
             }
-            offset = offsetLoopEndInBeats;
+            else
+            {
+                // A play start behind the loop end starts inside of a later loop pass
+                if (playStartInBeats >= loopEndInBeats)
+                    playStartInBeats = loopStartInBeats + (playStartInBeats - loopEndInBeats) % loopDurationInBeats;
+
+                // First pass: from the play start (which might be before the loop) to the loop end
+                addNoteEvents (events, notes, clipContentIsBeats, tempo, playStartInBeats, loopEndInBeats, -playStartInBeats, clipDurationInBeats);
+
+                // All following passes repeat the loop until the end of the clip
+                for (double itemPosition = loopEndInBeats - playStartInBeats; itemPosition < clipDurationInBeats; itemPosition += loopDurationInBeats)
+                    addNoteEvents (events, notes, clipContentIsBeats, tempo, loopStartInBeats, loopEndInBeats, itemPosition - loopStartInBeats, clipDurationInBeats);
+            }
         }
 
         addNotesToChunk (clipDuration, sourceChunk, events);
 
         // TODO add all MIDI envelope parameters
+    }
+
+
+    /**
+     * Add the note on and off events for all notes which start in the given range of the clip
+     * content. Notes are cut at the end of the range and at the end of the item.
+     *
+     * @param events Where to add the events
+     * @param notes The notes of the clip
+     * @param contentIsBeats True if the time of the notes is in beats otherwise seconds
+     * @param tempo The tempo
+     * @param rangeStart The start of the range in the clip content in beats
+     * @param rangeEnd The end of the range in the clip content in beats
+     * @param shift The value to add to a position in the clip content to get the position in the
+     *            item, in beats
+     * @param itemDuration The duration of the item in beats
+     */
+    private static void addNoteEvents (final List<ReaperMidiEvent> events, final Notes notes, final boolean contentIsBeats, final Double tempo, final double rangeStart, final double rangeEnd, final double shift, final double itemDuration)
+    {
+        for (final Note note: notes.notes)
+        {
+            final double noteStart = handleTime (note.time.doubleValue (), contentIsBeats, true, tempo);
+            if (noteStart < rangeStart || noteStart >= rangeEnd)
+                continue;
+            final double itemPosition = noteStart + shift;
+            if (itemPosition >= itemDuration)
+                continue;
+            final double noteEnd = Math.min (noteStart + handleTime (note.duration.doubleValue (), contentIsBeats, true, tempo), rangeEnd);
+            createNoteEvent (events, note, itemPosition, Math.min (noteEnd + shift, itemDuration) - itemPosition);
+        }
     }
 
 
@@ -1288,12 +1306,12 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
                 case final Clips clips -> {
                     final ParentClip parentClip = new ParentClip ();
-                    parentClip.sourceIsBeats = arrangementIsBeats;
+                    parentClip.sourceIsBeats = timelineIsBeats;
                     parentClip.valuesIsBeats = timelineIsBeats;
                     this.convertClips (trackChunk, track, clips, parentClip, parameters);
                 }
 
-                case final Warps warps -> this.convertWarps (rootOrItemChunk, parameters, warps, arrangementIsBeats);
+                case final Warps warps -> this.convertWarps (rootOrItemChunk, parameters, warps, lanesIsBeats);
 
                 default -> this.notifier.logError ("IDS_NOTIFY_UNSUPPORTED_TYPE_IN_LANE", trackTimeline.getClass ().getName ());
 

@@ -182,7 +182,10 @@ Range markers are not supported.
 * Fixed: Linear tempo changes from Reaper started one tempo point too late, which moved clips in projects with tempo ramps.
 * Fixed: Time units set on lanes and warps of a DAWproject were ignored.
 * Fixed: Automation in nested lanes of a DAWproject was ignored.
-* Fixed: Media files with an absolute path in a DAWproject were not found.  
+* Fixed: Media files with an absolute path in a DAWproject were not found.
+* Fixed: DAWproject to Reaper: clips in lanes with the time unit seconds were placed at wrong positions (#27).
+* Fixed: DAWproject to Reaper: fade lengths in beats were not converted.
+* Fixed: DAWproject to Reaper: MIDI clips with a play start were empty or missed notes (#26).  
 
 ### 1.2.14
 
