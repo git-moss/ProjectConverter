@@ -123,6 +123,27 @@ public class TimeUtils
 
 
     /**
+     * The duration of a clip is optional. Set it from the play range for all clips which have none.
+     *
+     * @param clipSlots The slots which contain the clips
+     * @param isBeats True if the time base of the parent of the slots is in beats
+     * @param tempoMap The tempo map
+     */
+    public static void setMissingDurations (final List<ClipSlot> clipSlots, final boolean isBeats, final TempoMap tempoMap)
+    {
+        for (final ClipSlot clipSlot: clipSlots)
+        {
+            final Clip clip = clipSlot.clip;
+            final double playRange = getPlayRange (clip);
+            if (getDuration (clip) > 0 || playRange <= 0)
+                continue;
+            final boolean slotIsBeats = updateIsBeats (clipSlot, isBeats);
+            clip.duration = Double.valueOf (tempoMap.convertLength (0, playRange, updateClipContentTimeIsBeats (clip, slotIsBeats), slotIsBeats));
+        }
+    }
+
+
+    /**
      * Find the clip with the longest duration of all the given clips in the clip slots and returns
      * it's duration.
      *

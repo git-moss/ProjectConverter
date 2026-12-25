@@ -11,6 +11,9 @@ package de.mossgrabers.projectconverter.format;
  */
 public class Conversions
 {
+    private static final int PITCH_BEND_CENTER = 8192;
+
+
     /**
      * Private constructor since this is a utility class.
      */
@@ -87,5 +90,33 @@ public class Conversions
     public static double normalizedToPanEnvelope (final double normalizedValue)
     {
         return 1.0 - normalizedValue * 2.0;
+    }
+
+
+    /**
+     * Convert a MIDI pitch bend value to a normalized value. There is one more value below the
+     * center than above. Therefore, both halves are converted separately to get exactly 0.5 for the
+     * center.
+     *
+     * @param pitchBend The pitch bend in the range of [0..16383], the center is 8192
+     * @return The value in the range of [0..1], the center is 0.5
+     */
+    public static double pitchBendToNormalized (final int pitchBend)
+    {
+        final int offset = pitchBend - PITCH_BEND_CENTER;
+        return 0.5 + offset / (2.0 * (offset > 0 ? PITCH_BEND_CENTER - 1 : PITCH_BEND_CENTER));
+    }
+
+
+    /**
+     * Convert a normalized value to a MIDI pitch bend value.
+     *
+     * @param normalizedValue The value in the range of [0..1], the center is 0.5
+     * @return The not rounded pitch bend in the range of [0..16383], the center is 8192
+     */
+    public static double normalizedToPitchBend (final double normalizedValue)
+    {
+        final double offset = normalizedValue - 0.5;
+        return PITCH_BEND_CENTER + offset * 2.0 * (offset > 0 ? PITCH_BEND_CENTER - 1 : PITCH_BEND_CENTER);
     }
 }

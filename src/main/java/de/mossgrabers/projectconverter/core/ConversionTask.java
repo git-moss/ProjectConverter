@@ -78,6 +78,8 @@ public class ConversionTask extends Task<Void>
         catch (final Exception ex)
         {
             this.notifier.logError (ex);
+            this.notifier.logError ("IDS_NOTIFY_CONVERSION_FAILED");
+            return null;
         }
 
         final boolean cancelled = this.isCancelled ();

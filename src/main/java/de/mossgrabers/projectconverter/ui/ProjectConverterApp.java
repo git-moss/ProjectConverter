@@ -169,6 +169,7 @@ public class ProjectConverterApp extends AbstractFrame implements INotifier
 
         final BorderPane sourceFolderPanel = new BorderPane (this.sourcePathField);
         this.sourcePathField.setMaxWidth (Double.MAX_VALUE);
+        this.sourcePathField.valueProperty ().addListener ((_, _, path) -> this.selectSourceFormat (path));
 
         this.sourceFileSelectButton = new Button (Functions.getText ("@IDS_MAIN_SELECT_SOURCE"));
         this.sourceFileSelectButton.setTooltip (new Tooltip (Functions.getText ("@IDS_MAIN_SELECT_SOURCE_TOOLTIP")));
@@ -528,21 +529,33 @@ public class ProjectConverterApp extends AbstractFrame implements INotifier
         if (file.isPresent ())
         {
             final String absolutePath = file.get ().getAbsolutePath ();
-            final String lowerCasePath = absolutePath.toLowerCase (Locale.US);
             this.sourcePathField.getEditor ().setText (absolutePath);
+            this.selectSourceFormat (absolutePath);
+        }
+    }
 
-            // Find the matching project tab, if any
-            for (int i = 1; i < this.sourceExtensionFilters.length; i++)
-            {
-                final ExtensionFilter filter = this.sourceExtensionFilters[i];
-                for (final String extension: filter.getExtensions ())
-                    // Remove '*' and compare ending
-                    if (lowerCasePath.endsWith (extension.substring (1)))
-                    {
-                        this.sourceTabPane.getSelectionModel ().select (i - 1);
-                        return;
-                    }
-            }
+
+    /**
+     * Select the source format tab which matches the ending of the project file, if any.
+     *
+     * @param path The path of the project file, might be null
+     */
+    private void selectSourceFormat (final String path)
+    {
+        if (path == null)
+            return;
+
+        final String lowerCasePath = path.toLowerCase (Locale.US);
+        for (int i = 1; i < this.sourceExtensionFilters.length; i++)
+        {
+            final ExtensionFilter filter = this.sourceExtensionFilters[i];
+            for (final String extension: filter.getExtensions ())
+                // Remove '*' and compare ending
+                if (lowerCasePath.endsWith (extension.substring (1)))
+                {
+                    this.sourceTabPane.getSelectionModel ().select (i - 1);
+                    return;
+                }
         }
     }
 

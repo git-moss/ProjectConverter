@@ -34,6 +34,7 @@ import de.mossgrabers.projectconverter.core.AbstractCoreTask;
 import de.mossgrabers.projectconverter.core.DawProjectContainer;
 import de.mossgrabers.projectconverter.core.IDestinationFormat;
 import de.mossgrabers.projectconverter.core.IMediaFiles;
+import de.mossgrabers.projectconverter.core.TempoMap;
 import de.mossgrabers.projectconverter.core.TimeUtils;
 import de.mossgrabers.tools.ui.BasicConfig;
 import de.mossgrabers.tools.ui.panel.BoxPanel;
@@ -158,7 +159,13 @@ public class DawProjectCreator extends AbstractCoreTask implements IDestinationF
         arrangement.lanes = arrangerLanes;
         TimeUtils.setTimeUnit (arrangerLanes, sourceIsBeats);
         final Markers markers = new Markers ();
+        // The markers are not part of the lanes and therefore do not inherit their time unit
+        TimeUtils.setTimeUnit (markers, sourceIsBeats);
         arrangement.markers = markers;
+
+        // The tempo automation belongs to the replaced arrangement
+        final boolean hasTempo = project.transport != null && project.transport.tempo != null && project.transport.tempo.value != null;
+        final TempoMap tempoMap = new TempoMap (hasTempo ? project.transport.tempo.value.doubleValue () : 120);
 
         // Collect clips from the scenes and assign them to a track
         final Map<Track, Clips> trackClipsMap = new HashMap<> ();
@@ -169,7 +176,10 @@ public class DawProjectCreator extends AbstractCoreTask implements IDestinationF
             if (scene.content instanceof final Lanes sceneLanes)
             {
                 final List<ClipSlot> clipSlots = getClipSlots (sceneLanes.lanes);
+                TimeUtils.setMissingDurations (clipSlots, sourceIsBeats, tempoMap);
                 final double maxDuration = TimeUtils.getMaxDuration (clipSlots);
+                if (maxDuration <= 0 && !clipSlots.isEmpty ())
+                    this.notifier.logError ("IDS_NOTIFY_SCENE_WITHOUT_LENGTH", scene.name == null ? Integer.toString (sceneCounter) : scene.name);
                 for (final ClipSlot clipSlot: clipSlots)
                 {
                     // Null checks of track and clip were already done in getClipSlots

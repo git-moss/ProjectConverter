@@ -45,6 +45,7 @@ public class ReaperTags
     protected static final String    TRACK_NUMBER_OF_CHANNELS   = "NCHAN";
     protected static final String    TRACK_MUTE_SOLO            = "MUTESOLO";
     protected static final String    TRACK_VOLUME_PAN           = "VOLPAN";
+    protected static final String    TRACK_MAIN_SEND            = "MAINSEND";
     protected static final String    TRACK_AUX_RECEIVE          = "AUXRECV";
 
     protected static final String    TRACK_VOLUME_ENVELOPE      = "VOLENV2";
@@ -72,6 +73,12 @@ public class ReaperTags
     protected static final String    ITEM_LOOP                  = "LOOP";
     protected static final String    CHUNK_ITEM_SOURCE          = "SOURCE";
     protected static final String    ITEM_TAKE                  = "TAKE";
+    protected static final String    ITEM_VOLUME_PAN            = "VOLPAN";
+    protected static final String    ITEM_TAKE_VOLUME_PAN       = "TAKEVOLPAN";
+    protected static final String    ITEM_TAKE_FX               = "TAKEFX";
+    protected static final String    ITEM_VOLUME_ENVELOPE       = "VOLENV";
+    protected static final String    ITEM_PANORAMA_ENVELOPE     = "PANENV";
+    protected static final String    ITEM_STRETCH_MARKERS       = "SM";
     protected static final String    SOURCE_HASDATA             = "HASDATA";
     protected static final String    SOURCE_FILE                = "FILE";
     protected static final String    SOURCE_TYPE_VIDEO          = "VIDEO";

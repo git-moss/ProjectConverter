@@ -8,6 +8,8 @@ import java.io.File;
 import java.io.IOException;
 import java.text.ParseException;
 
+import com.bitwig.dawproject.Referenceable;
+
 import de.mossgrabers.projectconverter.INotifier;
 import de.mossgrabers.projectconverter.core.AbstractCoreTask;
 import de.mossgrabers.projectconverter.core.DawProjectContainer;
@@ -64,6 +66,10 @@ public class DawProjectDetector extends AbstractCoreTask implements ISourceForma
     @Override
     public DawProjectContainer read (final File sourceFile) throws IOException, ParseException
     {
+        // Automatic IDs might be active from a previous conversion of a Reaper project, they could
+        // be
+        // identical to the ones in the file
+        Referenceable.setAutoID (false);
         return new DawProjectContainer (sourceFile, new DawProjectMediaFiles (sourceFile));
     }
 }

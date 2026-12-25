@@ -47,7 +47,7 @@ The Reaper source has an option to not add audio files to the DAWproject file an
 
 ## Converted data
 
-The following data can currently be converted between the 2 formats. If something is only converted in one direction, it is noted.
+The following data can currently be converted between the 2 formats. If something is only converted in one direction, it is noted. Parts of a project which cannot be converted are listed in the log.
 
 ### Metadata
 
@@ -88,6 +88,7 @@ Range markers are not supported.
 * Mute
 * Solo
 * Color
+* Output - An output to another track is a send in Reaper while the routing to the parent is switched off. If the level of the send is not 0dB, it is moved to the volume of the track and its other sends.
 * Sends
 	* Enable
   * Volume
@@ -119,7 +120,7 @@ Range markers are not supported.
 
 * Play rate (only from Reaper to DAWproject)
 * Notes (position, duration, key, velocity, release velocity)
-* Envelopes (only from Reaper to DAWproject)
+* Envelopes - They can be stored in the clips or on the track of a DAWproject. Linear changes are converted to several MIDI events. The pressure of single notes is converted to polyphonic aftertouch.
 	* Polyphonic / Channel Aftertouch
 	* Continuous Controller (CC)
 	* Program Change
@@ -130,6 +131,7 @@ Range markers are not supported.
 * Type: WAVE, FLAC, MP3 or OGG (Vorbis)
 * MP4 sources (DAWproject to Reaper)
 * The sample
+* Volume, panorama and pitch - Changes inside of a clip or item are only converted for the volume and panorama (gain and panorama expressions, volume and panorama envelopes of a take).
 * Play rate, including if the pitch is preserved - Only simple warps with 2 points can be converted to Reaper. If the tempo changes during a stretched item, the average tempo is used.
 
 ### Video Items
@@ -151,13 +153,20 @@ Range markers are not supported.
 	* Volume of sends
 * VST 2 parameter envelopes (both directions)
 * VST 3 parameter envelopes (both directions, when parameter IDs are present)
+* CLAP parameter envelopes (only from Reaper to DAWproject)
 
 ### Known Issues
 
-* No clips in clips in Reaper: nested clips in a DAWproject are tried to be *flattened*, this might cause issues.
+* No clips in clips in Reaper: nested clips in a DAWproject are *flattened*, each visible part of a clip and each pass of a loop is a separate item.
 * If a clip with fades contains several clips, its fade-in is only applied to the first and its fade-out only to the last item in Reaper. As a workaround consolidate all clips before export.
-* Only the active take of a Reaper item is converted.
+* Only the active take of a Reaper item is converted. The stretch markers, effects and envelopes (except volume and panorama) of an item or take, the volume, panorama and pitch of MIDI items as well as empty items are not converted.
+* The volume and panorama envelopes of Reaper tracks which are applied before the effects (Pre-FX) are not converted.
+* Markers of a Reaper project are converted but regions are not.
+* The volume of the master track of a Reaper project is limited to 0dB.
+* Pre-FX sends of Reaper are converted to pre-fader sends.
+* MIDI data can only be stored in items in Reaper: MIDI envelopes on a track of a DAWproject are only converted where there is a MIDI item.
 * Curved envelopes of Reaper are converted to linear ones. Inactive envelopes are not converted, except the tempo envelope.
+* Positions of automation points are converted from seconds to beats. If the tempo changes between 2 points, the values between them can differ slightly.
 * Bitwig ignores the setting that the pitch of an audio clip changes with the play rate.
 * Bitwig limits the level of sends to 0dB, louder sends of a Reaper project are reduced.
 * Currently, the following features of the DAWproject format are not supported:
@@ -165,9 +174,10 @@ Range markers are not supported.
 	* AU plugins.
 	* Video from Reaper to DAWproject: only the audio of MP4 and QuickTime files is exported. Video items in other formats or without audio are skipped.
 	* Modulation envelope on Panorama on sends.
-	* Plug-in automation items, curved envelopes, and disabled envelopes. VST export supports normalized real-valued parameters with linear or hold points. When importing from Reaper, automation point positions are converted to beats; interpolation between points can change across tempo changes, and some DAWs may not correctly import tempo automation. VST 3 export relies on Reaper resolving parameter IDs when the plug-in is available; verify the automation after opening the project, especially if a plug-in or parameter is missing.
-	* MIDI parameter envelopes.
-	* Complex routings (beyond normal sends).
+	* Plug-in automation items, curved envelopes, and disabled envelopes. VST export supports normalized real-valued parameters with linear or hold points. Some DAWs may not correctly import tempo automation. VST 3 export relies on Reaper resolving parameter IDs when the plug-in is available; verify the automation after opening the project, especially if a plug-in or parameter is missing.
+	* Mute automation of the master track.
+	* Timbre and formant expressions of clips and notes. Gain, panorama and transpose expressions of notes.
+	* Complex routings (beyond normal sends and the output of a track).
 
 ## Changes
 
