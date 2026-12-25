@@ -6,6 +6,7 @@ package de.mossgrabers.projectconverter.format.reaper;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -30,7 +31,10 @@ public class ReaperMediaFiles implements IMediaFiles
     @Override
     public InputStream stream (final String id) throws IOException
     {
-        return new FileInputStream (this.mediaFiles.get (id));
+        final File mediaFile = this.mediaFiles.get (id);
+        if (mediaFile == null)
+            throw new FileNotFoundException (id);
+        return new FileInputStream (mediaFile);
     }
 
 

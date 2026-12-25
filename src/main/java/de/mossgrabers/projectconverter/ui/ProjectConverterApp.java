@@ -67,6 +67,7 @@ public class ProjectConverterApp extends AbstractFrame implements INotifier
 {
     private static final int            NUMBER_OF_DIRECTORIES         = 20;
     private static final int            MAXIMUM_NUMBER_OF_LOG_ENTRIES = 100000;
+    private static final double         PANE_WIDTH                    = 500;
 
     private static final String         ENABLE_DARK_MODE              = "EnableDarkMode";
     private static final String         DESTINATION_PATH              = "DestinationPath";
@@ -218,7 +219,7 @@ public class ProjectConverterApp extends AbstractFrame implements INotifier
         destinationPane.setTop (destinationUpperPart.getPane ());
         this.destinationTabPane = new TabPane ();
         this.destinationTabPane.getStyleClass ().add ("paddingLeftBottomRight");
-        this.destinationTabPane.setMinWidth (500);
+        this.destinationTabPane.setMinWidth (PANE_WIDTH);
         destinationPane.setCenter (this.destinationTabPane);
 
         final ObservableList<Tab> destinationTabs = this.destinationTabPane.getTabs ();
@@ -239,6 +240,10 @@ public class ProjectConverterApp extends AbstractFrame implements INotifier
         grid.getChildren ().addAll (sourcePane, destinationPane);
         HBox.setHgrow (sourcePane, Priority.ALWAYS);
         HBox.setHgrow (destinationPane, Priority.ALWAYS);
+        // The preferred width of a combo box is never smaller than its current width. If the panes
+        // were sized by their content, each click on a combo box would therefore widen its pane
+        sourcePane.setPrefWidth (PANE_WIDTH);
+        destinationPane.setPrefWidth (PANE_WIDTH);
 
         final BorderPane topPane = new BorderPane ();
         topPane.setCenter (grid);

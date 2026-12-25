@@ -6,6 +6,8 @@ package de.mossgrabers.projectconverter.format.reaper.model;
 
 import java.text.ParseException;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 
 /**
@@ -17,14 +19,17 @@ import java.util.List;
  */
 public class ReaperMidiEvent
 {
-    private boolean isMidiEvent = false;
+    /** Muted events and system exclusive / text events (also muted). */
+    private static final Set<String> IGNORED_EVENTS = Set.of ("EM", "X", "XM");
 
-    private long    position;
-    private long    offset;
-    private int     code;
-    private int     channel;
-    private int     data1;
-    private int     data2;
+    private boolean                  isMidiEvent    = false;
+
+    private long                     position;
+    private long                     offset;
+    private int                      code;
+    private int                      channel;
+    private int                      data1;
+    private int                      data2;
 
 
     /**
@@ -36,11 +41,16 @@ public class ReaperMidiEvent
     public ReaperMidiEvent (final Node noteNode) throws ParseException
     {
         final String name = noteNode.getName ();
-        if (!"E".equalsIgnoreCase (name))
-            return;
-
         final List<String> nodeParts = noteNode.getParameters ();
-        if (nodeParts.size () < 4)
+        if (IGNORED_EVENTS.contains (name.toUpperCase (Locale.US)))
+        {
+            // Not converted but the offset is required for the position of the following events
+            if (!nodeParts.isEmpty ())
+                this.offset = parseOffset (nodeParts.get (0));
+            return;
+        }
+
+        if (!"E".equalsIgnoreCase (name) || (nodeParts.size () < 4))
             return;
 
         try
@@ -78,6 +88,19 @@ public class ReaperMidiEvent
         this.code = code;
         this.data1 = data1;
         this.data2 = data2;
+    }
+
+
+    private static long parseOffset (final String value)
+    {
+        try
+        {
+            return Long.parseLong (value);
+        }
+        catch (final NumberFormatException _)
+        {
+            return 0;
+        }
     }
 
 

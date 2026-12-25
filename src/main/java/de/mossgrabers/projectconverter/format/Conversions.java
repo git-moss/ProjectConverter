@@ -62,4 +62,30 @@ public class Conversions
             return -150;
         return Math.max (-150.0, Math.log (linearValue) * 8.6858896380650365530225783783321);
     }
+
+
+    /**
+     * Converts a value of a Reaper panorama envelope to a normalized value. Note that the envelope
+     * is inverted compared to the panorama of the track!
+     *
+     * @param envelopeValue The value in the range of [-1..1], 1 is left
+     * @return The value in the range of [0..1], 0 is left
+     */
+    public static double panEnvelopeToNormalized (final double envelopeValue)
+    {
+        return (1.0 - envelopeValue) / 2.0;
+    }
+
+
+    /**
+     * Converts a normalized value to a value of a Reaper panorama envelope. Note that the envelope
+     * is inverted compared to the panorama of the track!
+     *
+     * @param normalizedValue The value in the range of [0..1], 0 is left
+     * @return The value in the range of [-1..1], 1 is left
+     */
+    public static double normalizedToPanEnvelope (final double normalizedValue)
+    {
+        return 1.0 - normalizedValue * 2.0;
+    }
 }

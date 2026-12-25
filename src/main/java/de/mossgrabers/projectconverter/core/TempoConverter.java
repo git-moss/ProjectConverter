@@ -78,6 +78,9 @@ public class TempoConverter
                     // First, calculate the tempo at the position
                     final double rangeTime = seconds - previousTime;
                     final double fullRangeTime = currentTime - previousTime;
+                    // 2 tempo changes might be at the same position
+                    if (fullRangeTime <= 0)
+                        return beats;
                     final double tempoPos = previousTempo + rangeTime / fullRangeTime * (currentTempo - previousTempo);
 
                     // Then integrate the space below the linear change from the previous tempo
@@ -107,6 +110,24 @@ public class TempoConverter
         // Calculate the range after the last tempo change event, if necessary
         beats += diffToBeats (previous.getTime (), seconds, previous.getTempo ());
         return beats;
+    }
+
+
+    /**
+     * Calculates the number of beats of a time range. This depends on the position of the range if
+     * there are tempo changes.
+     *
+     * @param start The start of the range in seconds
+     * @param duration The duration of the range in seconds
+     * @param tempoMap The tempo map
+     * @return The duration in beats
+     */
+    public static double durationToBeats (final double start, final double duration, final List<TempoChange> tempoMap)
+    {
+        // Prevent rounding errors if there are no tempo changes
+        if (tempoMap.size () == 1)
+            return secondsToBeats (duration, tempoMap);
+        return secondsToBeats (start + duration, tempoMap) - secondsToBeats (start, tempoMap);
     }
 
 
@@ -163,14 +184,18 @@ public class TempoConverter
 
                 if (beats <= currentBeats)
                 {
-                    // Calculate a, b, and c for the quadratic formula
-                    final double a = 0.5 * ((currentTempoInSeconds - previousTempoInSeconds) / rangeTime);
-                    final double b = previousTempoInSeconds;
-                    final double c = -fullRangeBeats;
-                    final double discriminant = Math.pow (b, 2) - 4 * a * c;
-                    // Only 1 result of the quadratic formula since the seconds are always positive!
-                    seconds += (-b + Math.sqrt (discriminant)) / (2 * a);
-                    return seconds;
+                    // 2 tempo changes might be at the same position
+                    if (rangeTime <= 0)
+                        return previousTime;
+
+                    // The position is inside of the ramp. The beats since the start of the ramp are
+                    // slope / 2 * time^2 + previousTempoInSeconds * time, which needs to be solved
+                    // for the time. This variant of the quadratic formula does also work if there
+                    // is no slope (both tempos are identical)
+                    final double rangeBeats = beats - previousBeats;
+                    final double slope = (currentTempoInSeconds - previousTempoInSeconds) / rangeTime;
+                    final double discriminant = Math.max (0, previousTempoInSeconds * previousTempoInSeconds + 2 * slope * rangeBeats);
+                    return previousTime + 2 * rangeBeats / (previousTempoInSeconds + Math.sqrt (discriminant));
                 }
 
                 previousBeats = currentBeats;

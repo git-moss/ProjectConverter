@@ -158,10 +158,9 @@ Range markers are not supported.
 	* AU plugins.
 	* Video from Reaper to DAWproject: only the audio of MP4 and QuickTime files is exported. Video items in other formats or without audio are skipped.
 	* Modulation envelope on Panorama on sends.
-	* Plug-in automation items, curved envelopes, and disabled envelopes. VST export supports normalized real-valued parameters with linear or hold points; like all other positions, automation points in beats are converted with the start tempo. When importing from Reaper, automation point positions are converted to beats; interpolation between points can change across tempo changes, and some DAWs may not correctly import tempo automation. VST 3 export relies on Reaper resolving parameter IDs when the plug-in is available; verify the automation after opening the project, especially if a plug-in or parameter is missing.
+	* Plug-in automation items, curved envelopes, and disabled envelopes. VST export supports normalized real-valued parameters with linear or hold points. When importing from Reaper, automation point positions are converted to beats; interpolation between points can change across tempo changes, and some DAWs may not correctly import tempo automation. VST 3 export relies on Reaper resolving parameter IDs when the plug-in is available; verify the automation after opening the project, especially if a plug-in or parameter is missing.
 	* MIDI parameter envelopes.
 	* Complex routings (beyond normal sends).
-	* Continuous tempo changes.
 
 
 <div style="page-break-after: always; visibility: hidden"> 
@@ -186,6 +185,35 @@ Range markers are not supported.
 * Fixed: DAWproject to Reaper: clips in lanes with the time unit seconds were placed at wrong positions (#27).
 * Fixed: DAWproject to Reaper: fade lengths in beats were not converted.
 * Fixed: DAWproject to Reaper: MIDI clips with a play start were empty or missed notes (#26).  
+* Fixed: The conversion did not finish if a looped clip had no length (e.g. missing audio file) or a scene clip had no duration.
+* Fixed: Reaper to DAWproject: The length of audio files was cut to full seconds.
+* Fixed: DAWproject to Reaper: Looped MIDI clips inside of another clip were not repeated.
+* Fixed: DAWproject to Reaper: MIDI clips wrapped in lanes with a play start were shifted twice.
+* Fixed: DAWproject to Reaper: Fades and names of clips which contain other clips were lost. The time unit of fades was ignored.
+* Fixed: DAWproject to Reaper: Soloed tracks were muted.
+* Fixed: Looped items of a Reaper project with a start offset lost notes or audio in the repeated parts.
+* Fixed: DAWproject to Reaper: Looped audio clips which are longer than their loop created overlapping items.
+* Fixed: Reaper to Reaper: The conversion stopped if an audio file was missing.
+* Fixed: Reaper to DAWproject: Tracks without a custom color were orange.
+* Fixed: Panorama automation had a wrong range and left/right were swapped.
+* Fixed: DAWproject to Reaper: Sends of Cubase projects were 12dB too loud.
+* Fixed: The volume automation of sends had a wrong level.
+* Fixed: Reaper to DAWproject: VST 2 plug-ins of projects from older Reaper versions were missing.
+* Fixed: If a track received several sends all of them got the volume automation of the first one.
+* Fixed: Reaper to DAWproject: Notes after muted notes or system exclusive events were too early.
+* Fixed: Reaper to DAWproject: The panorama of sends had a wrong range.
+* Fixed: Reaper to DAWproject: Projects which close more folders than are open could not be converted.
+* Fixed: DAWproject to Reaper: Projects without a transport, without track content types or with dashes in VST 3 IDs could not be converted.
+* Fixed: Reaper to DAWproject: The length of items was wrong in projects with tempo changes.
+* Fixed: Reaper to DAWproject: Fades shorter than 1 second were lost.
+* Fixed: Reaper to DAWproject: The time signature was lost if it was set at the start of the tempo envelope.
+* Fixed: The source (or destination) area got wider when clicking on the drop-down list of its path field in a wide window.
+* New: DAWproject to Reaper: Tempo and time signature automation is converted, all positions consider tempo changes.
+* Fixed: Mute automation was inverted.
+* Fixed: DAWproject to Reaper: The play rate of stretched audio clips considers tempo changes.
+* Fixed: Reaper to DAWproject: Jumps in the mute automation could be wrong in Bitwig.
+* Fixed: Reaper to DAWproject: Linear tempo changes were not recognized by Bitwig.
+* Fixed: Reaper to DAWproject: The end marker of MIDI items was converted to a MIDI controller envelope.
 
 ### 1.2.14
 
