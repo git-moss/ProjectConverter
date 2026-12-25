@@ -10,6 +10,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -104,10 +105,8 @@ public class ProjectConverterApp extends AbstractFrame implements INotifier
 
     /**
      * Main-method.
-     *
-     * @param args The startup arguments
      */
-    public static void main (final String [] args)
+    public static void main ()
     {
         Application.launch (DefaultApplication.class, ProjectConverterApp.class.getName ());
     }
@@ -529,6 +528,7 @@ public class ProjectConverterApp extends AbstractFrame implements INotifier
         if (file.isPresent ())
         {
             final String absolutePath = file.get ().getAbsolutePath ();
+            final String lowerCasePath = absolutePath.toLowerCase (Locale.US);
             this.sourcePathField.getEditor ().setText (absolutePath);
 
             // Find the matching project tab, if any
@@ -537,7 +537,7 @@ public class ProjectConverterApp extends AbstractFrame implements INotifier
                 final ExtensionFilter filter = this.sourceExtensionFilters[i];
                 for (final String extension: filter.getExtensions ())
                     // Remove '*' and compare ending
-                    if (absolutePath.endsWith (extension.substring (1)))
+                    if (lowerCasePath.endsWith (extension.substring (1)))
                     {
                         this.sourceTabPane.getSelectionModel ().select (i - 1);
                         return;

@@ -50,7 +50,7 @@ public class ReaperMidiEvent
             return;
         }
 
-        if (!"E".equalsIgnoreCase (name) || (nodeParts.size () < 4))
+        if (!"E".equalsIgnoreCase (name) || nodeParts.size () < 4)
             return;
 
         try

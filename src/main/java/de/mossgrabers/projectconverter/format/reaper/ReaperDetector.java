@@ -73,6 +73,8 @@ import com.bitwig.dawproject.timeline.Points;
 import com.bitwig.dawproject.timeline.RealPoint;
 import com.bitwig.dawproject.timeline.TimeSignaturePoint;
 import com.bitwig.dawproject.timeline.TimeUnit;
+import com.bitwig.dawproject.timeline.Warp;
+import com.bitwig.dawproject.timeline.Warps;
 
 import de.mossgrabers.projectconverter.INotifier;
 import de.mossgrabers.projectconverter.core.AbstractCoreTask;
@@ -91,6 +93,8 @@ import de.mossgrabers.projectconverter.format.reaper.model.ReaperMidiEvent;
 import de.mossgrabers.projectconverter.format.reaper.model.ReaperProject;
 import de.mossgrabers.projectconverter.format.reaper.model.VstChunkHandler;
 import de.mossgrabers.projectconverter.utils.Mp4AudioInfo;
+import de.mossgrabers.projectconverter.utils.OggAudioInfo;
+import de.mossgrabers.projectconverter.utils.UniqueName;
 import de.mossgrabers.tools.FileUtils;
 import de.mossgrabers.tools.ui.BasicConfig;
 import de.mossgrabers.tools.ui.Functions;
@@ -108,17 +112,25 @@ import javafx.stage.FileChooser.ExtensionFilter;
  */
 public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 {
-    private static final Pattern         PATTERN_DEVICE_DESCRIPTION  = Pattern.compile ("(VST|VSTi|VST3|VST3i|CLAP|CLAPi)?:\\s(.*)(\\s\\((.*)\\))?");
-    private static final Pattern         PATTERN_VST2_ID             = Pattern.compile ("([^<]+)(<.*)?");
-    private static final Pattern         PATTERN_VST3_ID             = Pattern.compile (".*\\{(.*)\\}");
-    private static final ExtensionFilter EXTENSION_FILTER            = new ExtensionFilter ("Reaper Project", "*.rpp", "*.rpp-bak");
-    private static final String          DO_NOT_COMPRESS_AUDIO_FILES = "DO_NOT_COMPRESS_AUDIO_FILES";
-    private static final int             CUSTOM_COLOR_FLAG           = 0x01000000;
-    private static final int             ALL_NOTES_OFF               = 0x7B;
+    private static final String              ERR_COULD_NOT_MATCH_DEVICE  = "IDS_NOTIFY_COULD_NOT_MATCH_DEVICE";
+
+    private static final Pattern             PATTERN_DEVICE_DESCRIPTION  = Pattern.compile ("(VST|VSTi|VST3|VST3i|CLAP|CLAPi)?:\\s(.*)(\\s\\((.*)\\))?");
+    private static final Pattern             PATTERN_VST2_ID             = Pattern.compile ("([^<]+)(<.*)?");
+    private static final Pattern             PATTERN_VST3_ID             = Pattern.compile (".*\\{(.*)\\}");
+    private static final ExtensionFilter     EXTENSION_FILTER            = new ExtensionFilter ("Reaper Project", "*.rpp", "*.rpp-bak");
+    private static final String              DO_NOT_COMPRESS_AUDIO_FILES = "DO_NOT_COMPRESS_AUDIO_FILES";
+    private static final int                 CUSTOM_COLOR_FLAG           = 0x01000000;
+    private static final double              PLAY_RATE_TOLERANCE         = 0.000001;
+    private static final String              ALGORITHM_STRETCH           = "stretch";
+    private static final int                 ALL_NOTES_OFF               = 0x7B;
+    /** Ignore levels which are only slightly higher because of rounding. */
+    private static final double              LEVEL_TOLERANCE             = 0.0001;
     /** Envelope points which are closer are considered to be at the same position. */
-    private static final double          SAME_POSITION               = 0.00001;
-    /** The maximum level of a send in dB. */
-    private static final double          MAX_SEND_LEVEL              = 12;
+    private static final double              SAME_POSITION               = 0.00001;
+    /** Plug-ins which can only be used in Reaper or are not supported by DAWproject. */
+    private static final Set<String>         UNSUPPORTED_PLUGINS         = Set.of ("AU", "CONTAINER", "DX", "JS", "LV2", "VIDEO_EFFECT");
+    /** The names of the envelopes for the log messages. */
+    private static final Map<String, String> ENVELOPE_NAMES              = Map.of (ReaperTags.MASTER_VOLUME_ENVELOPE, "Volume", ReaperTags.MASTER_PANORAMA_ENVELOPE, "Panorama", ReaperTags.TRACK_VOLUME_ENVELOPE, "Volume", ReaperTags.TRACK_PANORAMA_ENVELOPE, "Panorama", ReaperTags.TRACK_MUTE_ENVELOPE, "Mute", ReaperTags.TRACK_AUX_ENVELOPE, "Send Volume");
 
 
     private enum MidiBytes
@@ -214,11 +226,14 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
             this.convertTracks (dawProject, mediaFilesMap, rootChunk, sourceFile.getParentFile (), structure, beatsAndTime);
             convertMarkers (dawProject, rootChunk, beatsAndTime);
+            this.logLimitations (rootChunk);
 
             try (final IMediaFiles mediaFiles = dawProject.getMediaFiles ())
             {
+                // Files which do not exist were already logged
                 for (final Map.Entry<String, File> entry: mediaFilesMap.entrySet ())
-                    mediaFiles.add (entry.getKey (), entry.getValue ());
+                    if (entry.getValue ().exists ())
+                        mediaFiles.add (entry.getKey (), entry.getValue ());
             }
 
             project.structure.addAll (structure.folderTracks);
@@ -243,11 +258,9 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
             final List<String> parameters = authorParameter.get ().getParameters ();
             if (!parameters.isEmpty ())
             {
-                String author = parameters.get (0);
+                final String author = parameters.get (0);
                 if (!author.isBlank ())
                 {
-                    if (author.length () > 1 && author.startsWith ("\"") && author.endsWith ("\""))
-                        author = author.substring (1, author.length () - 2);
                     metadata.artist = author;
                     metadata.producer = author;
                     metadata.composer = author;
@@ -304,9 +317,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         if (parameters.size () < 2)
             return;
 
-        String value = parameters.get (1);
-        if (value.length () > 1 && value.startsWith ("\"") && value.endsWith ("\""))
-            value = value.substring (1, value.length () - 2);
+        final String value = parameters.get (1);
 
         // metadata.arranger - no matching tag in Reaper
         // metadata.website - no matching tag in Reaper
@@ -396,7 +407,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
             // If the marker has no name use the index
             String name = getParam (node, 2, "");
-            if (name.isBlank () || "\"\"".equals (name))
+            if (name.isBlank ())
                 name = getParam (node, 0, "0");
 
             final Marker marker = new Marker ();
@@ -425,12 +436,17 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         final TimeSignatureParameter timeSignatureParameter = new TimeSignatureParameter ();
         project.transport.timeSignature = timeSignatureParameter;
 
+        // Use the default values of Reaper if there is no tempo
+        double tempo = 120;
+        timeSignatureParameter.numerator = Integer.valueOf (4);
+        timeSignatureParameter.denominator = Integer.valueOf (4);
+
         final Optional<Node> parameter = rootChunk.getChildNode (ReaperTags.PROJECT_TEMPO);
         if (parameter.isPresent ())
         {
             final double [] transParams = getDoubleParams (parameter, -1);
-            if (transParams.length > 0)
-                project.transport.tempo = Utility.createRealParameter (Unit.BPM, 1.0, 960.0, transParams[0]);
+            if (transParams.length > 0 && transParams[0] > 0)
+                tempo = transParams[0];
 
             if (transParams.length >= 3)
             {
@@ -438,6 +454,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                 timeSignatureParameter.denominator = Integer.valueOf ((int) transParams[2]);
             }
         }
+
+        project.transport.tempo = Utility.createRealParameter (Unit.BPM, 1.0, 960.0, tempo);
     }
 
 
@@ -458,6 +476,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         folderStructure.folderTracks.add (masterTrack);
 
         masterTrack.name = "Master";
+        folderStructure.trackLabels.put (masterTrack, masterTrack.name);
         masterTrack.contentType = new ContentType []
         {
             ContentType.AUDIO
@@ -495,8 +514,9 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         // Convert all FX devices
         channel.devices = this.convertDevices (mediaFilesMap, masterTrack, rootChunk, ReaperTags.MASTER_CHUNK_FXCHAIN, folderStructure, beatsAndTime.tempoEnvelope);
 
-        convertAutomation (masterTrack, rootChunk, ReaperTags.MASTER_VOLUME_ENVELOPE, channel.volume, DoubleUnaryOperator.identity (), folderStructure, beatsAndTime);
-        convertAutomation (masterTrack, rootChunk, ReaperTags.MASTER_PANORAMA_ENVELOPE, channel.pan, Conversions::panEnvelopeToNormalized, folderStructure, beatsAndTime);
+        final Optional<Node> volumePanNode = rootChunk.getChildNode (ReaperTags.MASTER_VOLUME_PAN);
+        this.convertAutomation (masterTrack, rootChunk, ReaperTags.MASTER_VOLUME_ENVELOPE, channel.volume, createVolumeConverter (volumePanNode), folderStructure, beatsAndTime);
+        this.convertAutomation (masterTrack, rootChunk, ReaperTags.MASTER_PANORAMA_ENVELOPE, channel.pan, createPanoramaConverter (volumePanNode), folderStructure, beatsAndTime);
     }
 
 
@@ -542,8 +562,15 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
             if (track.channel.sends != null)
                 for (final Send send: track.channel.sends)
+                {
                     // TODO add send panorama automation
-                    convertAutomation (track, folderStructure.sendEnvelopeMapping.get (send), send.volume, value -> Conversions.valueToDb (value, MAX_SEND_LEVEL), folderStructure, beatsAndTime);
+                    final Chunk sendEnvelope = folderStructure.sendEnvelopeMapping.get (send);
+                    if (isAboveMaximum (send, sendEnvelope))
+                        this.notifier.logError ("IDS_NOTIFY_SEND_LEVEL_TOO_HIGH", folderStructure.trackLabels.get (track));
+                    // The level of the send is the trim of its envelope
+                    final double sendLevel = send.volume.value.doubleValue ();
+                    this.convertAutomation (track, sendEnvelope, send.volume, value -> value * sendLevel, folderStructure, beatsAndTime);
+                }
         }
     }
 
@@ -569,6 +596,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         // Set track name
         final Optional<Node> nameNode = trackChunk.getChildNode (ReaperTags.TRACK_NAME);
         track.name = nameNode.isPresent () ? nameNode.get ().getParameters ().get (0) : "Track";
+        // The master track is already included
+        folderStructure.trackLabels.put (track, getTrackLabel (track.name, folderStructure.trackLabels.size ()));
 
         // Set track color
         final int color = getIntParam (trackChunk.getChildNode (ReaperTags.TRACK_COLOR), -1);
@@ -597,7 +626,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                 final Send send = new Send ();
                 send.name = "Send";
                 send.enable = createBoolParameter (isEnabled);
-                send.volume = Utility.createRealParameter (Unit.LINEAR, 0.0, 1.0, Conversions.valueToDb (sendVolume, MAX_SEND_LEVEL));
+                send.volume = Utility.createRealParameter (Unit.LINEAR, 0.0, 1.0, Conversions.valueToDb (sendVolume, 0));
                 send.pan = Utility.createRealParameter (Unit.NORMALIZED, 0.0, 1.0, (sendPanorama + 1.0) / 2.0);
                 send.type = mode == 0 ? SendType.POST : SendType.PRE;
                 send.destination = track.channel;
@@ -656,7 +685,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
             else
                 track.contentType = trackTypes.toArray (new ContentType [trackTypes.size ()]);
 
-        convertAutomation (track, trackChunk, folderStructure, beatsAndTime);
+        this.convertAutomation (track, trackChunk, folderStructure, beatsAndTime);
 
         return track;
     }
@@ -738,11 +767,46 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
      * @param folderStructure The folder structure
      * @param beatsAndTime The beats and/or time conversion information
      */
-    private static void convertAutomation (final Track track, final Chunk trackChunk, final FolderStructure folderStructure, final BeatsAndTime beatsAndTime)
+    private void convertAutomation (final Track track, final Chunk trackChunk, final FolderStructure folderStructure, final BeatsAndTime beatsAndTime)
     {
-        convertAutomation (track, trackChunk, ReaperTags.TRACK_VOLUME_ENVELOPE, track.channel.volume, DoubleUnaryOperator.identity (), folderStructure, beatsAndTime);
-        convertAutomation (track, trackChunk, ReaperTags.TRACK_PANORAMA_ENVELOPE, track.channel.pan, Conversions::panEnvelopeToNormalized, folderStructure, beatsAndTime);
-        convertAutomation (track, trackChunk, ReaperTags.TRACK_MUTE_ENVELOPE, track.channel.mute, null, folderStructure, beatsAndTime);
+        final Optional<Node> volumePanNode = trackChunk.getChildNode (ReaperTags.TRACK_VOLUME_PAN);
+        this.convertAutomation (track, trackChunk, ReaperTags.TRACK_VOLUME_ENVELOPE, track.channel.volume, createVolumeConverter (volumePanNode), folderStructure, beatsAndTime);
+        this.convertAutomation (track, trackChunk, ReaperTags.TRACK_PANORAMA_ENVELOPE, track.channel.pan, createPanoramaConverter (volumePanNode), folderStructure, beatsAndTime);
+        // A muted track stays muted, independent of the envelope
+        if (track.channel.mute == null || !track.channel.mute.value.booleanValue ())
+            this.convertAutomation (track, trackChunk, ReaperTags.TRACK_MUTE_ENVELOPE, track.channel.mute, null, folderStructure, beatsAndTime);
+    }
+
+
+    /**
+     * Create the converter for the points of a volume envelope. Reaper combines the static value
+     * (e.g. the position of the fader) with the values of the envelope in all automation modes.
+     *
+     * @param volumePanNode The node which contains the static volume and panorama
+     * @return The converter
+     */
+    private static DoubleUnaryOperator createVolumeConverter (final Optional<Node> volumePanNode)
+    {
+        final double [] volumePan = getDoubleParams (volumePanNode, 0);
+        if (volumePan.length < 1)
+            return DoubleUnaryOperator.identity ();
+        return value -> value * volumePan[0];
+    }
+
+
+    /**
+     * Create the converter for the points of a panorama envelope. The static panorama is added.
+     *
+     * @param volumePanNode The node which contains the static volume and panorama
+     * @return The converter
+     */
+    private static DoubleUnaryOperator createPanoramaConverter (final Optional<Node> volumePanNode)
+    {
+        final double [] volumePan = getDoubleParams (volumePanNode, 0);
+        if (volumePan.length < 2)
+            return Conversions::panEnvelopeToNormalized;
+        // The envelope is inverted
+        return value -> Conversions.panEnvelopeToNormalized (Math.clamp (value - volumePan[1], -1, 1));
     }
 
 
@@ -758,25 +822,36 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
      * @param folderStructure The folder structure
      * @param beatsAndTime The beats and/or time conversion information
      */
-    private static void convertAutomation (final Track track, final Chunk trackChunk, final String envelopeName, final Parameter parameter, final DoubleUnaryOperator valueConverter, final FolderStructure folderStructure, final BeatsAndTime beatsAndTime)
+    private void convertAutomation (final Track track, final Chunk trackChunk, final String envelopeName, final Parameter parameter, final DoubleUnaryOperator valueConverter, final FolderStructure folderStructure, final BeatsAndTime beatsAndTime)
     {
         final Optional<Node> envelopeNode = trackChunk.getChildNode (envelopeName);
         if (envelopeNode.isPresent () && envelopeNode.get () instanceof final Chunk envelopeChunk)
-            convertAutomation (track, envelopeChunk, parameter, valueConverter, folderStructure, beatsAndTime);
+            this.convertAutomation (track, envelopeChunk, parameter, valueConverter, folderStructure, beatsAndTime);
     }
 
 
-    private static void convertAutomation (final Track track, final Chunk envelopeChunk, final Parameter parameter, final DoubleUnaryOperator valueConverter, final FolderStructure folderStructure, final BeatsAndTime beatsAndTime)
+    private void convertAutomation (final Track track, final Chunk envelopeChunk, final Parameter parameter, final DoubleUnaryOperator valueConverter, final FolderStructure folderStructure, final BeatsAndTime beatsAndTime)
     {
         final Lanes lanes = folderStructure.trackLanesMap.get (track);
         if (envelopeChunk == null || lanes == null)
             return;
 
+        final String envelopeName = ENVELOPE_NAMES.getOrDefault (envelopeChunk.getName (), envelopeChunk.getName ());
+        if (!isActive (envelopeChunk))
+        {
+            // Reaper also stores envelopes which were never edited, these have only 1 point
+            if (envelopeChunk.getChildNodes (ReaperTags.ENVELOPE_POINT).size () > 1)
+                this.notifier.logError ("IDS_NOTIFY_INACTIVE_TRACK_ENVELOPE", folderStructure.trackLabels.get (track), envelopeName);
+            return;
+        }
+
+        final int defaultShape = getIntParam (envelopeChunk.getChildNode (ReaperTags.ENVELOPE_DEFAULT_SHAPE), 0);
+
         final Points envelope = new Points ();
         lanes.lanes.add (envelope);
 
-        final boolean interpolate = valueConverter != null;
-        if (interpolate)
+        boolean hasCurves = false;
+        if (valueConverter != null)
             envelope.unit = parameter instanceof final RealParameter realParameter ? realParameter.unit : Unit.LINEAR;
 
         envelope.target.parameter = parameter;
@@ -784,52 +859,192 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         for (final Node pointNode: envelopeChunk.getChildNodes (ReaperTags.ENVELOPE_POINT))
         {
             final Point point;
-            if (interpolate)
+            if (valueConverter == null)
             {
-                final RealPoint realPoint = new RealPoint ();
-                // TODO Are there different interpolations available in Reaper?
-                realPoint.interpolation = Interpolation.LINEAR;
-                point = realPoint;
+                final BoolPoint boolPoint = new BoolPoint ();
+                // The mute envelope is inverted: 1 = not muted, 0 = muted
+                boolPoint.value = Boolean.valueOf (getDoubleParam (pointNode, 1, 1) < 0.5);
+                point = boolPoint;
             }
             else
-                point = new BoolPoint ();
+            {
+                final RealPoint realPoint = new RealPoint ();
+                realPoint.value = Double.valueOf (valueConverter.applyAsDouble (getDoubleParam (pointNode, 1, 0)));
+                // Shapes: 0 = linear, 1 = square, all others are curves, which are not supported in
+                // DAWproject and therefore converted to linear, -1 = use the default
+                int shape = getIntParam (pointNode, 2, defaultShape);
+                if (shape == -1)
+                    shape = defaultShape;
+                realPoint.interpolation = shape == 1 ? Interpolation.HOLD : Interpolation.LINEAR;
+                if (shape != 0 && shape != 1)
+                    hasCurves = true;
+                point = realPoint;
+            }
+
             final double timeValue = getDoubleParam (pointNode, 0, 0);
             point.time = Double.valueOf (handleTime (beatsAndTime, timeValue, true));
-
-            if (interpolate)
-                ((RealPoint) point).value = Double.valueOf (valueConverter.applyAsDouble (getDoubleParam (pointNode, 1, 0)));
-            else
-                // The mute envelope is inverted: 1 = not muted, 0 = muted
-                ((BoolPoint) point).value = Boolean.valueOf (getDoubleParam (pointNode, 1, 1) < 0.5);
             envelope.points.add (point);
         }
 
+        if (hasCurves)
+            this.notifier.logError ("IDS_NOTIFY_CURVED_TRACK_ENVELOPE_AS_LINEAR", folderStructure.trackLabels.get (track), envelopeName);
+
         removeHiddenPoints (envelope.points);
+        harmonizeInterpolation (envelope.points);
     }
 
 
     /**
-     * Bitwig only converts a tempo ramp if the point at the end of the ramp is linear as well.
-     * Therefore, convert hold points at the end of a ramp to linear ones. To still hold the tempo
-     * add a 2nd point with the same tempo directly before the next tempo change.
+     * Get the name of a track for log messages.
      *
-     * @param points The points of the tempo envelope
+     * @param name The name of the track
+     * @param trackNumber The number of the track, starting with 1
+     * @return The name or the number if the track has no name
      */
-    private static void convertRampEnds (final List<Point> points)
+    private static String getTrackLabel (final String name, final int trackNumber)
     {
-        for (int i = points.size () - 1; i > 0; i--)
-            if (points.get (i - 1) instanceof final RealPoint rampStart && points.get (i) instanceof final RealPoint rampEnd && rampStart.interpolation == Interpolation.LINEAR && rampEnd.interpolation == Interpolation.HOLD && !rampStart.value.equals (rampEnd.value))
-            {
-                rampEnd.interpolation = Interpolation.LINEAR;
-                if (i == points.size () - 1)
-                    continue;
+        return name == null || name.isBlank () ? Integer.toString (trackNumber) : name;
+    }
 
+
+    /**
+     * Check if the level of a send is higher than 0dB, which is the maximum in some DAWs.
+     *
+     * @param send The send
+     * @param sendEnvelope The volume envelope of the send, might be null
+     * @return True if the level or one of the active envelope points is higher
+     */
+    private static boolean isAboveMaximum (final Send send, final Chunk sendEnvelope)
+    {
+        final double sendLevel = send.volume.value.doubleValue ();
+        if (sendLevel > 1 + LEVEL_TOLERANCE)
+            return true;
+        if (sendEnvelope != null && isActive (sendEnvelope))
+            for (final Node pointNode: sendEnvelope.getChildNodes (ReaperTags.ENVELOPE_POINT))
+                if (getDoubleParam (pointNode, 1, 0) * sendLevel > 1 + LEVEL_TOLERANCE)
+                    return true;
+        return false;
+    }
+
+
+    /**
+     * Log the parts of the project which cannot be converted and which are not already logged
+     * during the conversion.
+     *
+     * @param rootChunk The root chunk
+     */
+    private void logLimitations (final Chunk rootChunk)
+    {
+        // The start and the end of a region have the same index
+        final Set<String> regions = new HashSet<> ();
+        for (final Node node: rootChunk.getChildNodes (ReaperTags.PROJECT_MARKER))
+            if ((getIntParam (node, 3, 0) & 1) > 0)
+                regions.add (getParam (node, 0, ""));
+        if (!regions.isEmpty ())
+            this.notifier.logError ("IDS_NOTIFY_REGIONS_NOT_CONVERTED", Integer.toString (regions.size ()));
+
+        int trackNumber = 0;
+        int pitchChanges = 0;
+        for (final Node trackNode: rootChunk.getChildNodes (ReaperTags.CHUNK_TRACK))
+        {
+            if (!(trackNode instanceof final Chunk trackChunk))
+                continue;
+
+            trackNumber++;
+            final String trackName = getTrackLabel (getParam (trackChunk.getChildNode (ReaperTags.TRACK_NAME), "Track"), trackNumber);
+
+            int itemsWithTakes = 0;
+            for (final Node itemNode: trackChunk.getChildNodes (ReaperTags.CHUNK_ITEM))
+                if (itemNode instanceof final Chunk itemChunk)
+                {
+                    if (itemChunk.getChildNode (ReaperTags.ITEM_TAKE).isPresent ())
+                        itemsWithTakes++;
+                    if (isPitchChanged (getActiveTake (itemChunk)))
+                        pitchChanges++;
+                }
+            if (itemsWithTakes > 0)
+                this.notifier.logError ("IDS_NOTIFY_TAKES_NOT_CONVERTED", trackName, Integer.toString (itemsWithTakes));
+
+            for (final Node node: trackChunk.getChildNodes (ReaperTags.TRACK_AUX_PAN_ENVELOPE))
+                if (node instanceof final Chunk envelopeChunk && isActive (envelopeChunk))
+                    this.notifier.logError ("IDS_NOTIFY_SEND_PANORAMA_NOT_CONVERTED", trackName);
+        }
+
+        if (pitchChanges > 0)
+            this.notifier.logError ("IDS_NOTIFY_PITCH_CHANGES_WITH_PLAY_RATE", Integer.toString (pitchChanges));
+    }
+
+
+    private static boolean isPitchChanged (final Chunk takeChunk)
+    {
+        final double [] playRateParams = getDoubleParams (takeChunk.getChildNode (ReaperTags.ITEM_PLAYRATE), 0);
+        if (playRateParams.length < 2 || playRateParams[0] <= 0 || Math.abs (playRateParams[0] - 1) < PLAY_RATE_TOLERANCE || playRateParams[1] != 0)
+            return false;
+        return !"MIDI".equals (getParam (takeChunk.getChildNode (ReaperTags.CHUNK_ITEM_SOURCE), ""));
+    }
+
+
+    /**
+     * Check if an envelope is switched on.
+     *
+     * @param envelopeChunk The envelope chunk
+     * @return True if it is active, which is the default if not set
+     */
+    private static boolean isActive (final Chunk envelopeChunk)
+    {
+        return getIntParam (envelopeChunk.getChildNode (ReaperTags.ENVELOPE_ACTIVE), 1) != 0;
+    }
+
+
+    /**
+     * In DAWproject the interpolation of a point is used for the segment which starts at the point
+     * but Bitwig uses it for the segment which ends at the point. Therefore, modify the points in a
+     * way that both lead to the same result: both ends of a ramp are linear. If a value is held and
+     * one of the ends is linear, a 2nd point with the held value is added directly before the next
+     * point.
+     *
+     * @param points The points of an envelope
+     */
+    private static void harmonizeInterpolation (final List<Point> points)
+    {
+        final List<RealPoint> realPoints = new ArrayList<> ();
+        for (final Point point: points)
+            if (point instanceof final RealPoint realPoint)
+                realPoints.add (realPoint);
+
+        // Find all held values which end with a jump. This needs to be done before the
+        // interpolation is modified
+        final Set<RealPoint> heldPoints = new HashSet<> ();
+        final Set<RealPoint> rampEnds = new HashSet<> ();
+        for (int i = 0; i < realPoints.size () - 1; i++)
+        {
+            final RealPoint point = realPoints.get (i);
+            final RealPoint nextPoint = realPoints.get (i + 1);
+            final boolean isSamePosition = nextPoint.time.doubleValue () - point.time.doubleValue () < SAME_POSITION;
+            if (isSamePosition || point.value.equals (nextPoint.value))
+                continue;
+            if (point.interpolation == Interpolation.LINEAR)
+                rampEnds.add (nextPoint);
+            else
+                heldPoints.add (point);
+        }
+
+        for (final RealPoint rampEnd: rampEnds)
+            rampEnd.interpolation = Interpolation.LINEAR;
+
+        for (int i = realPoints.size () - 2; i >= 0; i--)
+        {
+            final RealPoint point = realPoints.get (i);
+            final RealPoint nextPoint = realPoints.get (i + 1);
+            if (heldPoints.contains (point) && (point.interpolation == Interpolation.LINEAR || nextPoint.interpolation == Interpolation.LINEAR))
+            {
                 final RealPoint holdEnd = new RealPoint ();
-                holdEnd.time = points.get (i + 1).time;
-                holdEnd.value = rampEnd.value;
+                holdEnd.time = nextPoint.time;
+                holdEnd.value = point.value;
                 holdEnd.interpolation = Interpolation.LINEAR;
-                points.add (i + 1, holdEnd);
+                points.add (points.indexOf (nextPoint), holdEnd);
             }
+        }
     }
 
 
@@ -870,6 +1085,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
         final Points tempoEnvelope = new Points ();
 
+        // Note: Reaper does also apply the envelope if it is not active!
+
         // Time envelope must be kept in seconds!
         tempoEnvelope.timeUnit = TimeUnit.SECONDS;
 
@@ -904,7 +1121,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
             }
         }
 
-        convertRampEnds (tempoEnvelope.points);
+        harmonizeInterpolation (tempoEnvelope.points);
 
         if (!signatureEnvelope.points.isEmpty ())
         {
@@ -967,6 +1184,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                     if (device != null)
                         devices.add (device);
                 }
+                else if (UNSUPPORTED_PLUGINS.contains (nodeName))
+                    this.notifier.logError ("IDS_NOTIFY_PLUGIN_NOT_CONVERTED", folderStructure.trackLabels.get (track), getParam (node, 0, nodeName));
                 else if (ReaperTags.FXCHAIN_PARAMETER_ENVELOPE.equals (nodeName) && node instanceof final Chunk paramEnvChunk && device != null)
                     this.createAutomationParameters (track, device, paramEnvChunk, folderStructure, tempoEnvelope);
             }
@@ -990,7 +1209,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
     private void createAutomationParameters (final Track track, final Device device, final Chunk paramEnvChunk, final FolderStructure folderStructure, final List<TempoChange> tempoEnvelope)
     {
         final String identifier = getParam (paramEnvChunk, 0, "");
-        if (paramEnvChunk.getChildNode (ReaperTags.ENVELOPE_POOLED_INSTANCE).isPresent () || getIntParam (paramEnvChunk.getChildNode (ReaperTags.ENVELOPE_ACTIVE), 1) == 0)
+        if (paramEnvChunk.getChildNode (ReaperTags.ENVELOPE_POOLED_INSTANCE).isPresent () || !isActive (paramEnvChunk))
         {
             this.notifier.logError ("IDS_NOTIFY_UNSUPPORTED_PLUGIN_AUTOMATION", device.deviceName, identifier);
             return;
@@ -1039,7 +1258,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         removeHiddenPoints (points);
 
         if (hasCurves)
-            this.notifier.log ("IDS_NOTIFY_CURVED_ENVELOPE_AS_LINEAR", device.deviceName, identifier);
+            this.notifier.logError ("IDS_NOTIFY_CURVED_ENVELOPE_AS_LINEAR", device.deviceName, identifier);
 
         final RealParameter param = Utility.createRealParameter (Unit.LINEAR, minimum, maximum, defaultValue);
         param.parameterID = Integer.valueOf (paramID);
@@ -1050,6 +1269,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         envelope.unit = Unit.LINEAR;
         envelope.target.parameter = param;
         envelope.points.addAll (points);
+        harmonizeInterpolation (envelope.points);
         folderStructure.trackLanesMap.get (track).lanes.add (envelope);
     }
 
@@ -1109,7 +1329,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         final Matcher descMatcher = PATTERN_DEVICE_DESCRIPTION.matcher (deviceDesc);
         if (!descMatcher.matches ())
         {
-            this.notifier.logError ("IDS_NOTIFY_COULD_NOT_MATCH_DEVICE", deviceDesc);
+            this.notifier.logError (ERR_COULD_NOT_MATCH_DEVICE, deviceDesc);
             return null;
         }
 
@@ -1127,7 +1347,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         final boolean isCLAP = ReaperTags.PLUGIN_CLAP.equals (pluginType) || ReaperTags.PLUGIN_CLAP_INSTRUMENT.equals (pluginType);
         if (!isCLAP && parameters.size () < 5)
         {
-            this.notifier.logError ("IDS_NOTIFY_COULD_NOT_MATCH_DEVICE", deviceDesc);
+            this.notifier.logError (ERR_COULD_NOT_MATCH_DEVICE, deviceDesc);
             return null;
         }
 
@@ -1142,7 +1362,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                 final Matcher idMatcher2 = PATTERN_VST2_ID.matcher (parameters.get (4));
                 if (!idMatcher2.matches ())
                 {
-                    this.notifier.logError ("IDS_NOTIFY_COULD_NOT_MATCH_DEVICE", deviceDesc);
+                    this.notifier.logError (ERR_COULD_NOT_MATCH_DEVICE, deviceDesc);
                     return null;
                 }
                 deviceID = idMatcher2.group (1);
@@ -1155,7 +1375,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                 final Matcher idMatcher3 = PATTERN_VST3_ID.matcher (parameters.get (4));
                 if (!idMatcher3.matches ())
                 {
-                    this.notifier.logError ("IDS_NOTIFY_COULD_NOT_MATCH_DEVICE", deviceDesc);
+                    this.notifier.logError (ERR_COULD_NOT_MATCH_DEVICE, deviceDesc);
                     return null;
                 }
                 deviceID = idMatcher3.group (1);
@@ -1290,7 +1510,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
             if (clipMute)
                 clip.enable = Boolean.FALSE;
 
-            clip.name = getParam (itemChunk.getChildNode (ReaperTags.ITEM_NAME), null);
+            final Chunk takeChunk = getActiveTake (itemChunk);
+            clip.name = getParam (takeChunk.getChildNode (ReaperTags.ITEM_NAME), null);
             clip.time = handleTime (beatsAndTime, clipPosition, false);
             clip.contentTimeUnit = beatsAndTime.destinationIsBeats ? TimeUnit.BEATS : TimeUnit.SECONDS;
             clip.duration = Double.valueOf (handleDuration (beatsAndTime, clipPosition, clipDuration));
@@ -1309,9 +1530,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
             if (fadeOutParams.length > 1 && fadeOutParams[1] > 0)
                 clip.fadeOutTime = Double.valueOf (handleDuration (beatsAndTime, clipPosition + clipDuration - fadeOutParams[1], fadeOutParams[1]));
 
-            // TODO support the PLAYRATE of ITEM (at least on Audio)
-
-            final Optional<Node> source = itemChunk.getChildNode (ReaperTags.CHUNK_ITEM_SOURCE);
+            final Optional<Node> source = takeChunk.getChildNode (ReaperTags.CHUNK_ITEM_SOURCE);
             if (source.isPresent ())
             {
                 final Node sourceNode = source.get ();
@@ -1321,8 +1540,19 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                     if (parameters.isEmpty ())
                         return null;
 
+                    // PLAYRATE 1.5 1 0 -1 - 2nd parameter is 1 if the pitch is preserved
+                    final double [] playRateParams = getDoubleParams (takeChunk.getChildNode (ReaperTags.ITEM_PLAYRATE), 0);
+                    double playRate = playRateParams.length > 0 && playRateParams[0] > 0 ? playRateParams[0] : 1;
+                    if (Math.abs (playRate - 1) < PLAY_RATE_TOLERANCE)
+                        playRate = 1;
+                    final boolean preservePitch = playRateParams.length < 2 || playRateParams[1] != 0;
+
+                    // The offset is in the time of the source, which is not affected by the play
+                    // rate
+                    final double sourceOffset = getDoubleParam (takeChunk.getChildNode (ReaperTags.ITEM_SAMPLE_OFFSET), 0);
+
                     final Clip internalClip = new Clip ();
-                    final double offset = handleDuration (beatsAndTime, clipPosition, getDoubleParam (itemChunk.getChildNode (ReaperTags.ITEM_SAMPLE_OFFSET), 0));
+                    double offset = handleDuration (beatsAndTime, clipPosition, sourceOffset / playRate);
                     internalClip.time = 0;
                     internalClip.playStart = Double.valueOf (offset);
                     internalClip.contentTimeUnit = clip.contentTimeUnit;
@@ -1335,22 +1565,39 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                         case "MIDI":
                             final Lanes lanes = new Lanes ();
                             internalClip.content = lanes;
-                            loopLength = this.convertMIDI (sourceChunk, lanes, beatsAndTime);
+                            loopLength = this.convertMIDI (sourceChunk, lanes, beatsAndTime, playRate);
                             contentTypes.add (ContentType.NOTES);
                             break;
 
-                        case "WAVE", "FLAC", ReaperTags.SOURCE_TYPE_VIDEO:
+                        case "WAVE", "FLAC", "MP3", "VORBIS", ReaperTags.SOURCE_TYPE_VIDEO:
                             final Audio audio = this.convertAudio (mediaFilesMap, sourceChunk, sourcePath, ReaperTags.SOURCE_TYPE_VIDEO.equals (clipType), noCompression.getAsBoolean ());
                             if (audio == null)
                                 return null;
-                            internalClip.content = audio;
-                            loopLength = handleDuration (beatsAndTime, clipPosition, audio.duration);
+                            if (playRate == 1 || clipDuration <= 0)
+                            {
+                                internalClip.content = audio;
+                                loopLength = handleDuration (beatsAndTime, clipPosition, audio.duration);
+                            }
+                            else
+                            {
+                                // Since the audio is stretched to a number of beats, use the
+                                // average tempo of the item for all values
+                                final double factor = clip.duration.doubleValue () / clipDuration / playRate;
+                                offset = sourceOffset * factor;
+                                internalClip.playStart = Double.valueOf (offset);
+                                loopLength = audio.duration * factor;
+
+                                audio.algorithm = preservePitch ? ALGORITHM_STRETCH : ReaperTags.ALGORITHM_REPITCH;
+                                // The length is not known if e.g. the audio file is missing
+                                final double sourceLength = audio.duration > 0 ? audio.duration : sourceOffset + clipDuration * playRate;
+                                internalClip.content = createWarps (audio, sourceLength, sourceLength * factor);
+                            }
                             contentTypes.add (ContentType.AUDIO);
                             break;
 
                         default:
                             // Not supported
-                            this.notifier.log ("IDS_NOTIFY_CLIPTYPE_NOT_SUPPORTED", clipType);
+                            this.notifier.logError ("IDS_NOTIFY_CLIPTYPE_NOT_SUPPORTED", clipType);
                             return null;
                     }
 
@@ -1385,24 +1632,76 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
 
     /**
+     * Get the active take of an item. The data of the first take is stored directly in the item.
+     * All others follow a TAKE node, the active one is marked with SEL.
+     *
+     * @param itemChunk The item chunk
+     * @return The chunk with the data of the active take, the item itself if it is the first one
+     */
+    private static Chunk getActiveTake (final Chunk itemChunk)
+    {
+        Chunk activeTake = null;
+        for (final Node node: itemChunk.getChildNodes ())
+        {
+            final boolean isTakeStart = ReaperTags.ITEM_TAKE.equals (node.getName ());
+            if (activeTake != null)
+            {
+                if (isTakeStart)
+                    break;
+                activeTake.addChildNode (node);
+            }
+            else if (isTakeStart && node.getParameters ().contains ("SEL"))
+                activeTake = new Chunk ();
+        }
+        return activeTake == null ? itemChunk : activeTake;
+    }
+
+
+    /**
+     * Create a warp to stretch an audio file.
+     *
+     * @param audio The audio file
+     * @param sourceLength The length of the audio file in seconds
+     * @param stretchedLength The length of the stretched audio in beats
+     * @return The warps which contain the audio file
+     */
+    private static Warps createWarps (final Audio audio, final double sourceLength, final double stretchedLength)
+    {
+        final Warps warps = new Warps ();
+        warps.timeUnit = TimeUnit.BEATS;
+        warps.contentTimeUnit = TimeUnit.SECONDS;
+        warps.content = audio;
+        warps.events.add (new Warp ());
+        final Warp warpEnd = new Warp ();
+        warpEnd.time = stretchedLength;
+        warpEnd.contentTime = sourceLength;
+        warps.events.add (warpEnd);
+        return warps;
+    }
+
+
+    /**
      * Fill a MIDI clip.
      *
      * @param sourceChunk The source chunk which contains the clip data
      * @param lanes The lanes where to add the MIDI events
      * @param beatsAndTime The beats and/or time conversion information
+     * @param playRate The play rate of the item
      * @return The end of the MIDI events
      * @throws ParseException Could not parse the notes
      */
-    private double convertMIDI (final Chunk sourceChunk, final Lanes lanes, final BeatsAndTime beatsAndTime) throws ParseException
+    private double convertMIDI (final Chunk sourceChunk, final Lanes lanes, final BeatsAndTime beatsAndTime, final double playRate) throws ParseException
     {
         final Notes notes = new Notes ();
         lanes.lanes.add (notes);
 
         final Map<ExpressionType, Map<Integer, Map<Integer, Points>>> envelopes = new EnumMap<> (ExpressionType.class);
 
-        final int ticksPerQuarterNote = readTicksPerQuarterNote (sourceChunk);
-        if (ticksPerQuarterNote == -1)
+        final int resolution = readTicksPerQuarterNote (sourceChunk);
+        if (resolution == -1)
             return 0;
+        // If the item is played faster there are more ticks in a quarter note
+        final double ticksPerQuarterNote = resolution * playRate;
 
         // Handle all MIDI events
         final List<ReaperMidiEvent> noteStarts = new ArrayList<> ();
@@ -1439,8 +1738,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                     final Note note = new Note ();
                     note.channel = channel;
 
-                    final double position = noteStart.getPosition () / (double) ticksPerQuarterNote;
-                    final double length = (midiEvent.getPosition () - noteStart.getPosition ()) / (double) ticksPerQuarterNote;
+                    final double position = noteStart.getPosition () / ticksPerQuarterNote;
+                    final double length = (midiEvent.getPosition () - noteStart.getPosition ()) / ticksPerQuarterNote;
                     note.time = Double.valueOf (handleMIDITime (beatsAndTime, position));
                     note.duration = Double.valueOf (handleMIDITime (beatsAndTime, length));
                     note.key = noteStart.getData1 ();
@@ -1495,7 +1794,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                 for (final Points points: envelope.values ())
                     lanes.lanes.add (points);
 
-        return handleMIDITime (beatsAndTime, currentPosition / (double) ticksPerQuarterNote);
+        return handleMIDITime (beatsAndTime, currentPosition / ticksPerQuarterNote);
     }
 
 
@@ -1508,9 +1807,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
      * @param isVideo True if the source is a video file, from which only the audio is used
      * @param noCompression Whether to leave the media file external
      * @return The created Audio clip object, null if the clip cannot be used
-     * @throws ParseException Could not retrieve audio file format
      */
-    private Audio convertAudio (final Map<String, File> mediaFilesMap, final Chunk sourceChunk, final File sourcePath, final boolean isVideo, final boolean noCompression) throws ParseException
+    private Audio convertAudio (final Map<String, File> mediaFilesMap, final Chunk sourceChunk, final File sourcePath, final boolean isVideo, final boolean noCompression)
     {
         final Optional<Node> waveFileOptional = sourceChunk.getChildNode (ReaperTags.SOURCE_FILE);
         if (waveFileOptional.isEmpty ())
@@ -1521,22 +1819,29 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         if (waveFileNodeParameters.isEmpty ())
             return null;
 
-        final String filePathName = waveFileNodeParameters.get (0).replaceAll ("^\"|\"$", "").replace ('\\', '/');
+        final String filePathName = waveFileNodeParameters.get (0).replace ('\\', '/');
         final File filePath = new File (filePathName);
         final boolean isAbsolute = filePath.isAbsolute ();
         final String filename = isAbsolute ? filePath.getName () : filePathName;
 
+        final File sourceFile = isAbsolute ? filePath : new File (sourcePath, filePathName);
+
         final Audio audio = new Audio ();
         audio.file = new FileReference ();
-        audio.file.path = noCompression ? filePathName : "samples/" + filename;
+        // Different files can have the same name if they are in different folders
+        audio.file.path = noCompression ? filePathName : UniqueName.create ("samples/" + filename, path -> mediaFilesMap.containsKey (path) && !mediaFilesMap.get (path).equals (sourceFile));
         if (noCompression)
             audio.file.external = Boolean.valueOf (noCompression);
         audio.algorithm = "raw";
 
-        final File sourceFile = isAbsolute ? filePath : new File (sourcePath, filePathName);
         if (!sourceFile.exists ())
+        {
             // Do not crash since the rest of the project file might still be useful
             this.notifier.logError ("IDS_NOTIFY_AUDIO_FILE_NOT_FOUND", sourceFile.getAbsolutePath ());
+            // Prevent that another file with the same name is used instead
+            if (!noCompression)
+                mediaFilesMap.put (audio.file.path, sourceFile);
+        }
         else
         {
             if (isVideo)
@@ -1591,7 +1896,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
     }
 
 
-    private void setAudioAttributes (final String filename, final Audio audio, final File sourceFile) throws ParseException
+    private void setAudioAttributes (final String filename, final Audio audio, final File sourceFile)
     {
         try
         {
@@ -1600,12 +1905,20 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
             audio.channels = format.getChannels ();
             audio.sampleRate = (int) format.getSampleRate ();
             audio.duration = getDuration (audioFileFormat);
+            // The OGG library does not provide the length
+            if (audio.duration == -1 && "ogg".equals (audioFileFormat.getType ().getExtension ()) && audio.sampleRate > 0)
+            {
+                final long samples = OggAudioInfo.readNumberOfSamples (sourceFile);
+                if (samples >= 0)
+                    audio.duration = samples / (double) audio.sampleRate;
+            }
             if (audio.duration == -1)
                 this.notifier.logError ("IDS_NOTIFY_NO_AUDIO_FILE_LENGTH", filename);
         }
         catch (final UnsupportedAudioFileException | IOException _)
         {
-            throw new ParseException (Functions.getMessage ("IDS_NOTIFY_UNKNOWN_AUDIO_FORMAT", sourceFile.getAbsolutePath ()), 0);
+            // Do not crash since the rest of the project file might still be useful
+            this.notifier.logError ("IDS_NOTIFY_UNKNOWN_AUDIO_FORMAT", sourceFile.getAbsolutePath ());
         }
     }
 
@@ -1874,10 +2187,10 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
     }
 
 
-    private static void addPoint (final Points points, final ReaperMidiEvent midiEvent, final int ticksPerQuarterNote, final MidiBytes midiBytes)
+    private static void addPoint (final Points points, final ReaperMidiEvent midiEvent, final double ticksPerQuarterNote, final MidiBytes midiBytes)
     {
         final IntegerPoint point = new IntegerPoint ();
-        point.time = Double.valueOf (midiEvent.getPosition () / (double) ticksPerQuarterNote);
+        point.time = Double.valueOf (midiEvent.getPosition () / ticksPerQuarterNote);
 
         final int value;
         switch (midiBytes)
@@ -1985,6 +2298,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
         final Map<Integer, List<Send>> sendMapping         = new HashMap<> ();
         final Map<Track, Lanes>        trackLanesMap       = new HashMap<> ();
+        /** The names of the tracks for the log messages. */
+        final Map<Track, String>       trackLabels         = new HashMap<> ();
         /** The volume envelopes of the sends, if present. */
         final Map<Send, Chunk>         sendEnvelopeMapping = new HashMap<> ();
     }

@@ -7,8 +7,6 @@ package de.mossgrabers.projectconverter.format.reaper.model;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 
 /**
@@ -18,11 +16,12 @@ import java.util.regex.Pattern;
  */
 public class ReaperProject
 {
-    private static final String  PROJECT_CHUNK  = "REAPER_PROJECT";
-    private static final char    START_OF_CHUNK = '<';
-    private static final char    END_OF_CHUNK   = '>';
-    private static final Pattern LINE_PATTERN   = Pattern.compile ("[^\\s\"']+|\"([^\"]*)\"|'([^']*)'");
-    private static final Object  CRLF           = "\r\n";
+    private static final String PROJECT_CHUNK  = "REAPER_PROJECT";
+    private static final char   START_OF_CHUNK = '<';
+    private static final char   END_OF_CHUNK   = '>';
+    private static final String CRLF           = "\r\n";
+    /** The characters which can be used to quote a text. */
+    private static final String QUOTES         = "\"'`";
 
 
     /**
@@ -119,7 +118,8 @@ public class ReaperProject
 
 
     /**
-     * Splits the line of a node into its' parts. Handles single and double quotes.
+     * Splits the line of a node into its' parts. A part can be quoted with ", ' or `. A quote is
+     * only recognized at the start of a part, therefore Joe's is not quoted.
      *
      * @param line The line to split
      * @return The parts
@@ -127,17 +127,25 @@ public class ReaperProject
     private static List<String> parseLine (final String line)
     {
         final List<String> parts = new ArrayList<> ();
-        final Matcher matcher = LINE_PATTERN.matcher (line);
-        while (matcher.find ())
-            if (matcher.group (1) != null)
-                // Add double-quoted string without the quotes
-                parts.add (matcher.group (1));
-            else if (matcher.group (2) != null)
-                // Add single-quoted string without the quotes
-                parts.add (matcher.group (2));
-            else
-                // Add unquoted word
-                parts.add (matcher.group ());
+        final int length = line.length ();
+        int pos = 0;
+        while (pos < length)
+        {
+            final char c = line.charAt (pos);
+            if (Character.isWhitespace (c))
+            {
+                pos++;
+                continue;
+            }
+
+            final boolean isQuoted = QUOTES.indexOf (c) >= 0;
+            final int start = isQuoted ? pos + 1 : pos;
+            int end = start;
+            while (end < length && (isQuoted ? line.charAt (end) != c : !Character.isWhitespace (line.charAt (end))))
+                end++;
+            parts.add (line.substring (start, end));
+            pos = end + 1;
+        }
         return parts;
     }
 
@@ -193,13 +201,33 @@ public class ReaperProject
         {
             if (param == null)
                 continue;
-            result.append (' ');
-            if (param.isBlank () || param.contains (" ") || param.contains ("/"))
-                result.append ('"').append (param).append ('"');
-            else
-                result.append (param);
+            result.append (' ').append (quote (param));
         }
 
         result.append (CRLF);
+    }
+
+
+    /**
+     * Quote a text if necessary. There is no escape character, instead a quote which is not
+     * contained in the text needs to be used.
+     *
+     * @param text The text to quote
+     * @return The text, quoted if necessary
+     */
+    private static String quote (final String text)
+    {
+        // Line breaks would destroy the structure of the file
+        final String line = text.replaceAll ("\\R", " ");
+        // # and ; might be recognized as the start of a comment
+        if (!line.isBlank () && (QUOTES + "#;").indexOf (line.charAt (0)) < 0 && line.chars ().noneMatch (c -> c == '/' || Character.isWhitespace (c)))
+            return line;
+
+        for (final char quote: QUOTES.toCharArray ())
+            if (line.indexOf (quote) < 0)
+                return quote + line + quote;
+
+        // All quotes are used, Reaper replaces ` in this case as well
+        return '`' + line.replace ('`', '\'') + '`';
     }
 }

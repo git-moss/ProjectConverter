@@ -70,9 +70,8 @@ public class BentoDetector extends AbstractCoreTask implements ISourceFormat
 
         Referenceable.setAutoID (true);
 
-        final String basePath = sourceFile.getParentFile ().getParentFile ().getParent ();
         final Document document = this.loadXmlDocument (sourceFile);
-        return document == null ? null : this.parseXMLFile (sourceFile, basePath, document);
+        return document == null ? null : this.parseXMLFile (sourceFile, document);
     }
 
 
@@ -95,12 +94,10 @@ public class BentoDetector extends AbstractCoreTask implements ISourceFormat
      * Load and parse the XML description file.
      *
      * @param sourceFile The preset or library file
-     * @param basePath The parent folder, in case of a library the relative folder in the ZIP
-     *            directory structure
      * @param document The XML document to parse
      * @throws IOException Could not parse the XML file
      */
-    private DawProjectContainer parseXMLFile (final File sourceFile, final String basePath, final Document document) throws IOException
+    private DawProjectContainer parseXMLFile (final File sourceFile, final Document document) throws IOException
     {
         final Element top = document.getDocumentElement ();
         if (!Music1010Tag.ROOT.equals (top.getNodeName ()))
@@ -156,35 +153,9 @@ public class BentoDetector extends AbstractCoreTask implements ISourceFormat
                     }
                 if (instElement == null || assetElements.isEmpty ())
                     return null;
-
             }
 
-            // convertMetadata (dawProject.getMetadata (), rootChunk);
-            //
-            // convertArrangement (project, rootChunk, beatsAndTime);
-            // beatsAndTime.destinationIsBeats = false;
-            // TimeUtils.setTimeUnit (project.arrangement.lanes, beatsAndTime.destinationIsBeats);
-            //
-            // final FolderStructure structure = new FolderStructure ();
-            // structure.folderTracks = new ArrayList<> ();
-            //
-            // convertTransport (project, rootChunk);
-            //
-            // final Map<String, File> mediaFilesMap = new HashMap<> ();
-            // beatsAndTime.tempoEnvelope = this.convertMaster (dawProject, mediaFilesMap,
-            // rootChunk, structure, beatsAndTime);
-            //
-            // this.convertTracks (dawProject, mediaFilesMap, rootChunk, sourceFile.getParentFile
-            // (), structure, beatsAndTime);
-            // convertMarkers (dawProject, rootChunk, beatsAndTime);
-
-            // try (final IMediaFiles mediaFiles = dawProject.getMediaFiles ())
-            // {
-            // for (final Map.Entry<String, File> entry: mediaFilesMap.entrySet ())
-            // mediaFiles.add (entry.getKey (), entry.getValue ());
-            // }
-            //
-            // project.structure.addAll (structure.folderTracks);
+            // TODO Convert the metadata, arrangement, transport, tracks and markers
 
             return dawProject;
         }
