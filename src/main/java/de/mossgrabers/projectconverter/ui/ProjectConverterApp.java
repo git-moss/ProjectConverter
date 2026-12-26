@@ -19,12 +19,12 @@ import de.mossgrabers.projectconverter.INotifier;
 import de.mossgrabers.projectconverter.core.ConversionTask;
 import de.mossgrabers.projectconverter.core.IDestinationFormat;
 import de.mossgrabers.projectconverter.core.ISourceFormat;
+import de.mossgrabers.projectconverter.format.bento.BentoCreator;
 import de.mossgrabers.projectconverter.format.bento.BentoDetector;
 import de.mossgrabers.projectconverter.format.dawproject.DawProjectCreator;
 import de.mossgrabers.projectconverter.format.dawproject.DawProjectDetector;
 import de.mossgrabers.projectconverter.format.reaper.ReaperCreator;
 import de.mossgrabers.projectconverter.format.reaper.ReaperDetector;
-import de.mossgrabers.tools.FileUtils;
 import de.mossgrabers.tools.ui.AbstractFrame;
 import de.mossgrabers.tools.ui.DefaultApplication;
 import de.mossgrabers.tools.ui.EndApplicationException;
@@ -136,7 +136,8 @@ public class ProjectConverterApp extends AbstractFrame implements INotifier
         this.destinationFormats = new IDestinationFormat []
         {
             new DawProjectCreator (this),
-            new ReaperCreator (this)
+            new ReaperCreator (this),
+            new BentoCreator (this)
         };
     }
 
@@ -403,7 +404,7 @@ public class ProjectConverterApp extends AbstractFrame implements INotifier
         final IDestinationFormat destinationFormat = this.destinationFormats[selectedDestinationFormat];
 
         // Check for overwrite
-        final String projectName = FileUtils.getNameWithoutType (this.sourceFile);
+        final String projectName = this.sourceFormats[selectedSourceFormat].getProjectName (this.sourceFile);
         if (destinationFormat.needsOverwrite (projectName, this.outputPath) && !Functions.yesOrNo ("@IDS_NOTIFY_OVERWRITE"))
         {
             this.log ("IDS_NOTIFY_CANCELED");

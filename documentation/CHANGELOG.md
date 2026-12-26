@@ -4,6 +4,7 @@
 
 * New: Improved layout.
 * New: Parts of a project which cannot be converted are now listed in the log (e.g. built-in devices, AU and JS plug-ins, takes, regions, effects of items).
+* New: Added support for 1010music Bento projects as a source and as a destination (see the documentation).
 * Fixed: The source (or destination) area got wider when clicking on the drop-down list of its path field in a wide window.
 * Fixed: The Reaper tab was not selected if the file ending was in upper case (.RPP).
 * Fixed: The source format was not changed if a project was selected from the drop-down list.

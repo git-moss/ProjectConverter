@@ -16,8 +16,8 @@ import java.util.Optional;
 
 /**
  * The data of a CLAP chunk in the Reaper project file. Reaper stores only the state of the plug-in.
- * In a preset file the state follows a header: the text 'clap', the length of the plug-in ID (4 bytes,
- * big-endian) and the plug-in ID.
+ * In a preset file the state follows a header: the text 'clap', the length of the plug-in ID (4
+ * bytes, big-endian) and the plug-in ID.
  *
  * @author Jürgen Moßgraber
  */
@@ -73,8 +73,8 @@ public class ClapChunkHandler extends DeviceChunkHandler
 
 
     /**
-     * Remove the header of a preset file if there is one. Previous versions of the converter created
-     * preset files without the header and Reaper projects which contain it.
+     * Remove the header of a preset file if there is one. Previous versions of the converter
+     * created preset files without the header and Reaper projects which contain it.
      *
      * @param data The content of the preset file or of the state in the Reaper project
      * @return The state of the plug-in

@@ -4,6 +4,7 @@
 
 package de.mossgrabers.projectconverter.core;
 
+import de.mossgrabers.tools.FileUtils;
 import javafx.stage.FileChooser;
 
 import java.io.File;
@@ -27,6 +28,18 @@ public interface ISourceFormat extends ICoreTask
      * @throws ParseException Could not parse Reaper project file
      */
     DawProjectContainer read (File sourceFile) throws IOException, ParseException;
+
+
+    /**
+     * Get the name of the project, which is used for the created files.
+     *
+     * @param sourceFile The source project
+     * @return The name, by default this is the name of the file without the ending
+     */
+    default String getProjectName (final File sourceFile)
+    {
+        return FileUtils.getNameWithoutType (sourceFile);
+    }
 
 
     /**

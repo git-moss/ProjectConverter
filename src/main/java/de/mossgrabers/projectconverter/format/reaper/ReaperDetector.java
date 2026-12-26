@@ -115,41 +115,41 @@ import javafx.stage.FileChooser.ExtensionFilter;
  */
 public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 {
-    private static final String              ERR_COULD_NOT_MATCH_DEVICE                 = "IDS_NOTIFY_COULD_NOT_MATCH_DEVICE";
+    private static final String              ERR_COULD_NOT_MATCH_DEVICE  = "IDS_NOTIFY_COULD_NOT_MATCH_DEVICE";
 
-    private static final Pattern             PATTERN_DEVICE_DESCRIPTION                 = Pattern.compile ("(VST|VSTi|VST3|VST3i|CLAP|CLAPi)?:\\s(.*)(\\s\\((.*)\\))?");
-    private static final Pattern             PATTERN_VST2_ID                            = Pattern.compile ("([^<]+)(<.*)?");
-    private static final Pattern             PATTERN_VST3_ID                            = Pattern.compile (".*\\{(.*)\\}");
-    private static final ExtensionFilter     EXTENSION_FILTER                           = new ExtensionFilter ("Reaper Project", "*.rpp", "*.rpp-bak");
-    private static final String              DO_NOT_COMPRESS_AUDIO_FILES                = "DO_NOT_COMPRESS_AUDIO_FILES";
-    private static final int                 CUSTOM_COLOR_FLAG                          = 0x01000000;
-    private static final double              PLAY_RATE_TOLERANCE                        = 0.000001;
-    private static final String              ALGORITHM_STRETCH                          = "stretch";
-    private static final int                 ALL_NOTES_OFF                              = 0x7B;
+    private static final Pattern             PATTERN_DEVICE_DESCRIPTION  = Pattern.compile ("(VST|VSTi|VST3|VST3i|CLAP|CLAPi)?:\\s(.*)(\\s\\((.*)\\))?");
+    private static final Pattern             PATTERN_VST2_ID             = Pattern.compile ("([^<]+)(<.*)?");
+    private static final Pattern             PATTERN_VST3_ID             = Pattern.compile (".*\\{(.*)\\}");
+    private static final ExtensionFilter     EXTENSION_FILTER            = new ExtensionFilter ("Reaper Project", "*.rpp", "*.rpp-bak");
+    private static final String              DO_NOT_COMPRESS_AUDIO_FILES = "DO_NOT_COMPRESS_AUDIO_FILES";
+    private static final int                 CUSTOM_COLOR_FLAG           = 0x01000000;
+    private static final double              PLAY_RATE_TOLERANCE         = 0.000001;
+    private static final String              ALGORITHM_STRETCH           = "stretch";
+    private static final int                 ALL_NOTES_OFF               = 0x7B;
     /** Ignore levels which are only slightly higher because of rounding. */
-    private static final double              LEVEL_TOLERANCE                            = 0.0001;
+    private static final double              LEVEL_TOLERANCE             = 0.0001;
     /** Sends with a lower level (-60dB) are not used as the output of a track. */
-    private static final double              MINIMUM_OUTPUT_LEVEL                       = 0.001;
+    private static final double              MINIMUM_OUTPUT_LEVEL        = 0.001;
     /** Envelope points which are closer are considered to be at the same position. */
-    private static final double              SAME_POSITION                              = 0.00001;
+    private static final double              SAME_POSITION               = 0.00001;
     /** The fader position of +6dB, which is the maximum of volume envelopes. */
-    private static final double              MAXIMUM_ENVELOPE_FADER                     = Conversions.volumeToFader (2);
+    private static final double              MAXIMUM_ENVELOPE_FADER      = Conversions.volumeToFader (2);
     /** The maximum number of linear segments which replace a curve of an envelope. */
-    private static final int                 MAXIMUM_CURVE_SEGMENTS                     = 16;
+    private static final int                 MAXIMUM_CURVE_SEGMENTS      = 16;
     /** The minimum length of a linear segment which replaces a part of a curve in seconds. */
-    private static final double              MINIMUM_CURVE_SEGMENT                      = 0.005;
+    private static final double              MINIMUM_CURVE_SEGMENT       = 0.005;
     /** The length of an item can be slightly longer than its audio file. */
-    private static final double              LOOP_TOLERANCE                             = 0.001;
+    private static final double              LOOP_TOLERANCE              = 0.001;
     /** Ignore rounding errors of stretch markers. */
-    private static final double              STRETCH_TOLERANCE                          = 0.0001;
+    private static final double              STRETCH_TOLERANCE           = 0.0001;
     /** The envelopes of a track which are applied before the effects. */
-    private static final Map<String, String> PRE_FX_ENVELOPES                           = Map.of ("VOLENV", "Volume (Pre-FX)", "PANENV", "Panorama (Pre-FX)");
+    private static final Map<String, String> PRE_FX_ENVELOPES            = Map.of ("VOLENV", "Volume (Pre-FX)", "PANENV", "Panorama (Pre-FX)");
     /** The envelopes of a take. */
-    private static final Set<String>         TAKE_ENVELOPES                             = Set.of (ReaperTags.ITEM_VOLUME_ENVELOPE, ReaperTags.ITEM_PANORAMA_ENVELOPE, ReaperTags.ITEM_PITCH_ENVELOPE, ReaperTags.ITEM_MUTE_ENVELOPE);
+    private static final Set<String>         TAKE_ENVELOPES              = Set.of (ReaperTags.ITEM_VOLUME_ENVELOPE, ReaperTags.ITEM_PANORAMA_ENVELOPE, ReaperTags.ITEM_PITCH_ENVELOPE, ReaperTags.ITEM_MUTE_ENVELOPE);
     /** Plug-ins which can only be used in Reaper or are not supported by DAWproject. */
-    private static final Set<String>         UNSUPPORTED_PLUGINS                        = Set.of ("AU", "CONTAINER", "DX", "JS", "LV2", "VIDEO_EFFECT");
+    private static final Set<String>         UNSUPPORTED_PLUGINS         = Set.of ("AU", "CONTAINER", "DX", "JS", "LV2", "VIDEO_EFFECT");
     /** The names of the envelopes for the log messages. */
-    private static final Map<String, String> ENVELOPE_NAMES                             = Map.of (ReaperTags.MASTER_VOLUME_ENVELOPE, "Volume", ReaperTags.MASTER_PANORAMA_ENVELOPE, "Panorama", ReaperTags.TRACK_VOLUME_ENVELOPE, "Volume", ReaperTags.TRACK_PANORAMA_ENVELOPE, "Panorama", ReaperTags.TRACK_MUTE_ENVELOPE, "Mute", ReaperTags.TRACK_AUX_ENVELOPE, "Send Volume", ReaperTags.TRACK_AUX_PAN_ENVELOPE, "Send Panorama");
+    private static final Map<String, String> ENVELOPE_NAMES              = Map.of (ReaperTags.MASTER_VOLUME_ENVELOPE, "Volume", ReaperTags.MASTER_PANORAMA_ENVELOPE, "Panorama", ReaperTags.TRACK_VOLUME_ENVELOPE, "Volume", ReaperTags.TRACK_PANORAMA_ENVELOPE, "Panorama", ReaperTags.TRACK_MUTE_ENVELOPE, "Mute", ReaperTags.TRACK_AUX_ENVELOPE, "Send Volume", ReaperTags.TRACK_AUX_PAN_ENVELOPE, "Send Panorama");
 
 
     private enum MidiBytes
@@ -854,7 +854,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         // AUXRECV 1 0 1 0 0 0 0 0 0 - track, mode, volume, panorama, mute, mono, phase, source
         // channel,
         // destination channel
-        if ((sendEnvelope != null && isActive (sendEnvelope)) || (panoramaEnvelope != null && isActive (panoramaEnvelope)) || (getDoubleParam (sendNode, 2, 1) < MINIMUM_OUTPUT_LEVEL))
+        if (sendEnvelope != null && isActive (sendEnvelope) || panoramaEnvelope != null && isActive (panoramaEnvelope) || getDoubleParam (sendNode, 2, 1) < MINIMUM_OUTPUT_LEVEL)
             return false;
         for (final int position: new int []
         {
@@ -873,8 +873,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
 
     /**
-     * Find an envelope of a send. The envelopes are stored after the receive to which they
-     * belong.
+     * Find an envelope of a send. The envelopes are stored after the receive to which they belong.
      *
      * @param trackChunk The chunk of the track which contains the receive
      * @param sendNode The node of the receive
@@ -1217,12 +1216,10 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
                 case ReaperTags.ITEM_STRETCH_MARKERS:
                     if (hasStretching (node.getParameters ()))
-                    {
                         if (isMidi)
                             settings.add ("Stretch markers");
                         else if (parseStretchMarkers (node.getParameters ()).stream ().anyMatch (marker -> marker.slope != 0))
                             settings.add ("Slope of stretch markers");
-                    }
                     break;
 
                 case ReaperTags.ITEM_TAKE_FX:
@@ -1791,7 +1788,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
         removeHiddenPoints (points);
 
-        // Reaper uses the value range of the plug-in, which can be anything for CLAP, but Bitwig uses
+        // Reaper uses the value range of the plug-in, which can be anything for CLAP, but Bitwig
+        // uses
         // normalized values
         final RealParameter param = Utility.createRealParameter (Unit.NORMALIZED, 0, 1, normalize (defaultValue, minimum, maximum));
         param.parameterID = Integer.valueOf (paramID);
@@ -2055,7 +2053,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
             final Chunk takeChunk = getActiveTake (itemChunk);
             clip.name = getParam (takeChunk.getChildNode (ReaperTags.ITEM_NAME), null);
-            // COLOR 16777471 R - the color of the item, only set if the custom color flag is present
+            // COLOR 16777471 R - the color of the item, only set if the custom color flag is
+            // present
             final int color = getIntParam (itemChunk.getChildNode (ReaperTags.ITEM_COLOR), -1);
             if (hasCustomColor (color))
                 clip.color = toHexColor (color);
@@ -2271,7 +2270,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
             else
             {
                 addEnvelopeRange (points, volumePoints, start, end, 0, true);
-                // The volume is constant after the last point, there must be no ramp to the next one
+                // The volume is constant after the last point, there must be no ramp to the next
+                // one
                 final RealPoint lastPoint = (RealPoint) points.get (points.size () - 1);
                 if (lastPoint.time.doubleValue () < end)
                     lastPoint.interpolation = Interpolation.HOLD;
@@ -2307,13 +2307,13 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
 
     /**
-     * Read the points of an envelope. DAWproject supports only linear and hold, therefore each curve
-     * is replaced with several linear segments. Since the positions are converted to beats, points
-     * are added where the tempo changes, otherwise the values between 2 points would differ.
+     * Read the points of an envelope. DAWproject supports only linear and hold, therefore each
+     * curve is replaced with several linear segments. Since the positions are converted to beats,
+     * points are added where the tempo changes, otherwise the values between 2 points would differ.
      *
      * @param envelopeChunk The envelope chunk
-     * @param isContinuous True if there are values between 2 points, false if the values are only on
-     *            or off
+     * @param isContinuous True if there are values between 2 points, false if the values are only
+     *            on or off
      * @param startPosition The position of the envelope in seconds
      * @param playRate The play rate which affects the times of the points
      * @param tempoMap The tempo map
@@ -2362,7 +2362,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
 
     /**
-     * Get the converter for the values of automation items, which are always in the range of [0..1].
+     * Get the converter for the values of automation items, which are always in the range of
+     * [0..1].
      *
      * @param envelopeChunk The envelope of a track or send
      * @return The converter to the values of the envelope, null if it is not known
@@ -2387,13 +2388,13 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
 
     /**
-     * Replace the parts of an envelope which are covered by automation items with the content of the
-     * items.
+     * Replace the parts of an envelope which are covered by automation items with the content of
+     * the items.
      *
      * @param points The points of the envelope, the positions are in seconds
      * @param envelopeChunk The envelope chunk
-     * @param isContinuous True if there are values between 2 points, false if the values are only on
-     *            or off
+     * @param isContinuous True if there are values between 2 points, false if the values are only
+     *            on or off
      * @param valueConverter Converts the values of the items from [0..1] to the values of the
      *            envelope, might be null if this is not possible
      * @param trackLabel The name of the track for the log messages
@@ -2421,7 +2422,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         int lostItems = 0;
         for (int i = 0; i < itemNodes.size (); i++)
         {
-            // POOLEDENVINST 1 16 2 0 2 0 0.5 1 1 - ID, position, length, offset, play rate, selected,
+            // POOLEDENVINST 1 16 2 0 2 0 0.5 1 1 - ID, position, length, offset, play rate,
+            // selected,
             // baseline, amplitude, loop
             final Node itemNode = itemNodes.get (i);
             final double start = Math.max (position, getDoubleParam (itemNode, 1, 0));
@@ -3423,7 +3425,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
      *
      * @param time The time as it is stored in the envelope
      * @param value The value as it is stored in the envelope
-     * @param isLinear True if the value changes linearly till the next point, otherwise it is constant
+     * @param isLinear True if the value changes linearly till the next point, otherwise it is
+     *            constant
      */
     private record EnvelopePoint (double time, double value, boolean isLinear)
     {

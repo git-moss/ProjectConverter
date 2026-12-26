@@ -1727,6 +1727,494 @@
       <text:p>PLAYRATE, SM</text:p>
      </table:table-cell>
     </table:table-row>
+    <table:table-row table:style-name="ro2">
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceio" office:value-type="string" calcext:value-type="string">
+      <text:p>Read</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>project.xml</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>name, version</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>name of the project folder</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>always beats</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>globtempo</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento (4/4 is used)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>start of each scene</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>name of the scene</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>sceneEntry, lgmask</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>cellname</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>cellname</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>type</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>regular, master</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>trkgain, maingain (max. 0dB)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>trkpan (not of the master)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>trkmute (not of the master)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>trksolo (not of the master)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>always the master</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>only to the internal delay and reverb, not converted</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>compressor, limiter, effects and instruments are not converted</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>only modulation (Auto A-D), not converted</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>cellname, name of the sample</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>from the scenes</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>samstart</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>notestepcount, loopmode</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
+      <text:p>envelopes are not converted</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
+      <text:p>padmute is not converted</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>strtks, lentks</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>10 for pads otherwise 1</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>pitch, chan (pad)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>velocity</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not converted</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not converted</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not converted</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not converted</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not converted</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not converted</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>filename</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>from the audio file</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>beatcount, cliplength</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>only stretch</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>gaindb</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>panpos</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>pitch</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+    </table:table-row>
+    <table:table-row table:style-name="ro2">
+     <table:covered-table-cell table:style-name="cehead"/>
+     <table:table-cell table:style-name="ceio" office:value-type="string" calcext:value-type="string">
+      <text:p>Write</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>project.xml and WAV files in a folder</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
+      <text:p>not in Bento</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>globtempo (rounded to full BPM)</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>start of a scene</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>name of the scene</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="ceo"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>sceneEntry (option), max. 16 scenes</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>flattened</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>type, max. 8 tracks</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>trkgain, maingain</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>name of the scene</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>1 sequence or loop for each scene</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>applied</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>applied, repetitions as sceneplaycount</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>rendered to the loop</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>muted clips are omitted</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>flattened</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>copied</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>strtks, lentks (max. 512 notes for each sequence)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>10 for pads, others are lost</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>rendered to WAV (24 bit)</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>from the audio file, max. 2 channels</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>beatcount, only one play rate for each loop</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>rendered to the loop, only if constant</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
+      <text:p>not converted</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
+      <text:p>not converted</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+    </table:table-row>
    </table:table>
   </office:spreadsheet>
  </office:body>

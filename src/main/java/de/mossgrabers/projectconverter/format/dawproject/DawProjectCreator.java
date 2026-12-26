@@ -140,8 +140,7 @@ public class DawProjectCreator extends AbstractCoreTask implements IDestinationF
     /**
      * Create an arrangement from the Clip Launcher Data. This puts all clips from the Scenes in the
      * DAWproject's Arranger. Each scene section has the length of the longest clip in the scene.
-     * Additionally, range markers are created for each scene using the name
-     * and color of the scene.
+     * Additionally, range markers are created for each scene using the name and color of the scene.
      *
      * @param project The DAWproject to modify
      */

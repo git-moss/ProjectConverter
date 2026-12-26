@@ -16,7 +16,7 @@ date:   \today
 
 # Welcome to the ProjectConverter Documentation
 
-This tool converts from Cockos Reaper projects to the open DAWproject format and back.
+This tool converts projects between Cockos Reaper, the 1010music Bento and the open DAWproject format.
 
 ## Installation
 
@@ -44,6 +44,33 @@ This destination format has the option to create an arrangement from the Clip La
 This destination format has the option to create an arrangement from the Clip Launcher Data similar to the Reaper destination (see above). This might be helpful for DAWs which support the DAWproject format but do not have a Clip Launcher.
 
 The Reaper source has an option to not add audio files to the DAWproject file and keep their original (relative or absolute) file paths.
+
+## 1010music Bento
+
+### Bento project as the source
+
+Select the file *project.xml* in the folder of the project, which is located in the folder *Projects* on the memory card of the Bento. The converted project gets the name of this folder. The samples are searched relative to the root of the memory card. Therefore, select the project directly on the memory card or in a full copy of it.
+
+* The tempo and the name, volume, panorama, mute and solo state of all tracks are converted.
+* The notes of all sequences are converted. The pads of one-shot tracks use MIDI channel 10 and start with note 36 (C1) at the lower left pad.
+* The loops of loop tracks are converted to audio clips, including volume, panorama and pitch. All loops of a loop group are played at the same time, additional tracks are created for them. If the beat count of a loop is set to *Auto* and the project was saved with an old firmware version, the number of beats is estimated from its length and the tempo of the project.
+* Each scene becomes a scene of the Clip Launcher. Additionally, an arrangement is created in which the scenes are played one after the other with their play count and a marker for each scene. Sequences and loops which are not used in a scene are added as additional scenes.
+* The sound of all tracks except loop tracks (samples, wavetables, granular), the sends, effects, the swing setting and reversed loops are not converted.
+
+### Bento project as the destination
+
+The created projects require firmware 1.6 or newer.
+
+The project is written to the sub-folder *Projects* of the selected folder. Select the root of the memory card or copy the created folder into the folder *Projects* of the memory card. Do not rename the folder since the project contains its name.
+
+The option *Create Bento Scenes from* selects if the scenes are created from the arrangement or from the scenes of the project.
+
+* The arrangement is split into up to 16 scenes at the markers and additionally after 16 bars. Repetitions are recognized and converted to the play count of the scene. Since each track can only have 8 sequences or loops, parts which return later use the same ones again. The markers are ignored if this allows to convert more of the arrangement.
+* Notes are converted to sequences on multi-sample tracks. If a track only contains notes from 36 to 51 on MIDI channel 10 a one-shot track is created. These tracks have no sound: load a patch for each of them on the Bento.
+* The audio of a track is combined into 1 loop (WAV, 24 bit) for each scene. This includes the volume and fades of the clips. The loops have a fixed beat count, which means that they follow the tempo of the Bento.
+* The volume and mute state of groups is applied to their tracks.
+* The Bento supports 8 tracks. A track with notes and audio needs 2 of them.
+* Tempo and time signature changes, automation, devices and sends are not converted. The tempo is rounded to full BPM.
 
 ## Supported features
 

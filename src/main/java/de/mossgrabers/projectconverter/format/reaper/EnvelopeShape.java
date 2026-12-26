@@ -5,8 +5,8 @@
 package de.mossgrabers.projectconverter.format.reaper;
 
 /**
- * Calculates the curves between 2 points of a Reaper envelope. The formulas were derived from values
- * which were measured with Reaper 7.86.
+ * Calculates the curves between 2 points of a Reaper envelope. The formulas were derived from
+ * values which were measured with Reaper 7.86.
  *
  * @author Jürgen Moßgraber
  */
@@ -58,26 +58,26 @@ final class EnvelopeShape
         return switch (shape)
         {
             case SLOW_START_END -> new double []
-            {
-                progress,
-                progress * progress * (3 - 2 * progress)
-            };
+                {
+                    progress,
+                    progress * progress * (3 - 2 * progress)
+                };
             case FAST_START -> new double []
-            {
-                progress,
-                1 - remaining * remaining * remaining
-            };
+                {
+                    progress,
+                    1 - remaining * remaining * remaining
+                };
             case FAST_END -> new double []
-            {
-                progress,
-                progress * progress * progress
-            };
+                {
+                    progress,
+                    progress * progress * progress
+                };
             case BEZIER -> calculateBezier (Math.clamp (tension, -1, 1), progress);
             default -> new double []
-            {
-                progress,
-                progress
-            };
+                {
+                    progress,
+                    progress
+                };
         };
     }
 

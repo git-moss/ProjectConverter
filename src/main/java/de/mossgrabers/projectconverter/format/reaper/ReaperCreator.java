@@ -2017,8 +2017,8 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
 
     /**
-     * Get the position in the media file which is played at a position of the clip content. The first
-     * and last segment are extended if the position is outside of the warp events.
+     * Get the position in the media file which is played at a position of the clip content. The
+     * first and last segment are extended if the position is outside of the warp events.
      *
      * @param warps The warps, must have at least 2 events
      * @param itemRange The range of the item
@@ -2044,9 +2044,9 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
 
     /**
-     * Convert the warps in the visible part of a clip to stretch markers. There is always one at the
-     * start and one at the end of the item. The play rate of the item must be 1 since it changes the
-     * positions of the markers.
+     * Convert the warps in the visible part of a clip to stretch markers. There is always one at
+     * the start and one at the end of the item. The play rate of the item must be 1 since it
+     * changes the positions of the markers.
      *
      * @param itemChunk The item chunk
      * @param warps The warps
@@ -2577,8 +2577,8 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
 
     /**
-     * MIDI data can only be stored in items in Reaper. Create additional items where a MIDI envelope
-     * of a track changes but where there is no MIDI item.
+     * MIDI data can only be stored in items in Reaper. Create additional items where a MIDI
+     * envelope of a track changes but where there is no MIDI item.
      *
      * @param parameters The parameters
      */
@@ -2853,7 +2853,8 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
             // marker.comment - Marker comment not in Reaper
 
-            // The name is optional but must not be left out, otherwise the following values are at the
+            // The name is optional but must not be left out, otherwise the following values are at
+            // the
             // wrong position
             addNode (rootChunk, ReaperTags.PROJECT_MARKER, Integer.toString (i), Double.toString (position), marker.name == null ? "" : marker.name, "0", Integer.toString (color));
         }
