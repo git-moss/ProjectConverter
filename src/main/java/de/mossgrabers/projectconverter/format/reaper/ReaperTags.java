@@ -78,6 +78,8 @@ public class ReaperTags
     protected static final String    ITEM_TAKE_FX               = "TAKEFX";
     protected static final String    ITEM_VOLUME_ENVELOPE       = "VOLENV";
     protected static final String    ITEM_PANORAMA_ENVELOPE     = "PANENV";
+    protected static final String    ITEM_PITCH_ENVELOPE        = "PITCHENV";
+    protected static final String    ITEM_MUTE_ENVELOPE         = "MUTEENV";
     protected static final String    ITEM_STRETCH_MARKERS       = "SM";
     protected static final String    SOURCE_HASDATA             = "HASDATA";
     protected static final String    SOURCE_FILE                = "FILE";

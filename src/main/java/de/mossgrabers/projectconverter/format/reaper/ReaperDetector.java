@@ -136,8 +136,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
     /** The envelopes of a track which are applied before the effects. */
     private static final Map<String, String> PRE_FX_ENVELOPES                           = Map.of ("VOLENV", "Volume (Pre-FX)", "PANENV", "Panorama (Pre-FX)");
     /** The envelopes of a take. */
-    private static final Set<String>         TAKE_ENVELOPES                             = Set.of (ReaperTags.ITEM_VOLUME_ENVELOPE, ReaperTags.ITEM_PANORAMA_ENVELOPE);
-    private static final Set<String>         UNSUPPORTED_TAKE_ENVELOPES                 = Set.of ("MUTEENV", "PITCHENV");
+    private static final Set<String>         TAKE_ENVELOPES                             = Set.of (ReaperTags.ITEM_VOLUME_ENVELOPE, ReaperTags.ITEM_PANORAMA_ENVELOPE, ReaperTags.ITEM_PITCH_ENVELOPE, ReaperTags.ITEM_MUTE_ENVELOPE);
     /** Plug-ins which can only be used in Reaper or are not supported by DAWproject. */
     private static final Set<String>         UNSUPPORTED_PLUGINS                        = Set.of ("AU", "CONTAINER", "DX", "JS", "LV2", "VIDEO_EFFECT");
     /** The names of the envelopes for the log messages. */
@@ -1141,6 +1140,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
             int itemsWithMidiFile = 0;
             boolean hasCurvedVolume = false;
             boolean hasCurvedPanorama = false;
+            boolean hasCurvedPitch = false;
             final Map<String, Integer> itemSettings = new TreeMap<> ();
             for (final Node itemNode: trackChunk.getChildNodes (ReaperTags.CHUNK_ITEM))
                 if (itemNode instanceof final Chunk itemChunk)
@@ -1160,6 +1160,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                     {
                         hasCurvedVolume |= hasCurvedTakeEnvelope (takeChunk, ReaperTags.ITEM_VOLUME_ENVELOPE);
                         hasCurvedPanorama |= hasCurvedTakeEnvelope (takeChunk, ReaperTags.ITEM_PANORAMA_ENVELOPE);
+                        hasCurvedPitch |= hasCurvedTakeEnvelope (takeChunk, ReaperTags.ITEM_PITCH_ENVELOPE);
                     }
                     for (final String setting: getUnsupportedSettings (itemChunk, takeChunk))
                         itemSettings.merge (setting, Integer.valueOf (1), Integer::sum);
@@ -1174,6 +1175,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                 this.notifier.logError (IDS_NOTIFY_CURVED_TRACK_ENVELOPE_AS_LINEAR, trackName, "Take volume");
             if (hasCurvedPanorama)
                 this.notifier.logError (IDS_NOTIFY_CURVED_TRACK_ENVELOPE_AS_LINEAR, trackName, "Take panorama");
+            if (hasCurvedPitch)
+                this.notifier.logError (IDS_NOTIFY_CURVED_TRACK_ENVELOPE_AS_LINEAR, trackName, "Take pitch");
             for (final Map.Entry<String, Integer> entry: itemSettings.entrySet ())
                 this.notifier.logError ("IDS_NOTIFY_ITEM_SETTING_NOT_CONVERTED", trackName, entry.getKey (), entry.getValue ().toString ());
 
@@ -1202,12 +1205,9 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
     {
         final Set<String> settings = new HashSet<> ();
 
-        // Volume, panorama and pitch are only converted for audio and video
+        // The panorama and phase have no effect on MIDI items
         final boolean isMidi = "MIDI".equals (getParam (takeChunk.getChildNode (ReaperTags.CHUNK_ITEM_SOURCE), ""));
-        final ItemLevel itemLevel = getItemLevel (itemChunk, takeChunk);
-        if (isMidi && !itemLevel.isNeutral ())
-            settings.add ("Volume/Panorama");
-        if (itemLevel.isPhaseInverted ())
+        if (!isMidi && getItemLevel (itemChunk, takeChunk).isPhaseInverted ())
             settings.add ("Phase");
 
         for (final Node node: takeChunk.getChildNodes ())
@@ -1219,8 +1219,9 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
                 // PLAYRATE 1 1 2 -1 - 3rd parameter is the pitch in semitones
                 case ReaperTags.ITEM_PLAYRATE:
-                    if (isMidi && !isNeutral (node, 2, 0))
-                        settings.add ("Pitch");
+                    final double pitch = getDoubleParam (node, 2, 0);
+                    if (isMidi && Math.abs (pitch - Math.round (pitch)) >= LEVEL_TOLERANCE)
+                        settings.add ("Pitch (cents)");
                     break;
 
                 case ReaperTags.ITEM_STRETCH_MARKERS:
@@ -1234,7 +1235,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                     break;
 
                 default:
-                    if ((UNSUPPORTED_TAKE_ENVELOPES.contains (node.getName ()) || isMidi && TAKE_ENVELOPES.contains (node.getName ())) && node instanceof final Chunk envelopeChunk && isActive (envelopeChunk))
+                    if (isMidi && TAKE_ENVELOPES.contains (node.getName ()) && node instanceof final Chunk envelopeChunk && isActive (envelopeChunk))
                         settings.add ("Take envelopes");
                     break;
             }
@@ -1612,6 +1613,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
             minimum = parseFiniteDouble (envelopeParameters.get (1));
             maximum = parseFiniteDouble (envelopeParameters.get (2));
             defaultValue = parseFiniteDouble (envelopeParameters.get (3));
+            if (maximum <= minimum)
+                throw new NumberFormatException ();
 
             final Optional<Node> defaultShapeNode = paramEnvChunk.getChildNode (ReaperTags.ENVELOPE_DEFAULT_SHAPE);
             final int defaultShape = defaultShapeNode.isPresent () ? Integer.parseInt (defaultShapeNode.get ().getParameters ().get (0)) : 0;
@@ -1629,7 +1632,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                 final RealPoint point = new RealPoint ();
                 point.interpolation = shape == 1 ? Interpolation.HOLD : Interpolation.LINEAR;
                 point.time = Double.valueOf (TempoConverter.secondsToBeats (parseFiniteDouble (values.get (0)), tempoEnvelope));
-                point.value = Double.valueOf (parseFiniteDouble (values.get (1)));
+                point.value = Double.valueOf (normalize (parseFiniteDouble (values.get (1)), minimum, maximum));
                 points.add (point);
             }
         }
@@ -1644,13 +1647,15 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         if (hasCurves)
             this.notifier.logError ("IDS_NOTIFY_CURVED_ENVELOPE_AS_LINEAR", device.deviceName, identifier);
 
-        final RealParameter param = Utility.createRealParameter (Unit.LINEAR, minimum, maximum, defaultValue);
+        // Reaper uses the value range of the plug-in, which can be anything for CLAP, but Bitwig uses
+        // normalized values
+        final RealParameter param = Utility.createRealParameter (Unit.NORMALIZED, 0, 1, normalize (defaultValue, minimum, maximum));
         param.parameterID = Integer.valueOf (paramID);
         device.automatedParameters.add (param);
 
         final Points envelope = new Points ();
         envelope.timeUnit = TimeUnit.BEATS;
-        envelope.unit = Unit.LINEAR;
+        envelope.unit = Unit.NORMALIZED;
         envelope.target.parameter = param;
         envelope.points.addAll (points);
         harmonizeInterpolation (envelope.points);
@@ -1682,6 +1687,12 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         if (paramID < 0 || idParts.length > 1 && !idParts[1].startsWith ("_"))
             throw new NumberFormatException ();
         return paramID;
+    }
+
+
+    private static double normalize (final double value, final double minimum, final double maximum)
+    {
+        return Math.clamp ((value - minimum) / (maximum - minimum), 0, 1);
     }
 
 
@@ -1808,7 +1819,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
             try (final FileOutputStream out = new FileOutputStream (tempFile))
             {
-                final DeviceChunkHandler handler = device instanceof ClapPlugin ? new ClapChunkHandler () : new VstChunkHandler (isVST2, device.deviceID);
+                final DeviceChunkHandler handler = device instanceof ClapPlugin ? new ClapChunkHandler (device.deviceID) : new VstChunkHandler (isVST2, device.deviceID);
                 handler.chunkToFile (chunk, out);
                 mediaFilesMap.put (device.state.path, tempFile);
             }
@@ -1954,7 +1965,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                         case "MIDI":
                             final Lanes lanes = new Lanes ();
                             internalClip.content = lanes;
-                            loopLength = this.convertMIDI (sourceChunk, lanes, beatsAndTime, playRate);
+                            final int transpose = playRateParams.length > 2 ? (int) Math.round (playRateParams[2]) : 0;
+                            loopLength = this.convertMIDI (sourceChunk, lanes, beatsAndTime, playRate, getItemLevel (itemChunk, takeChunk).volume, transpose);
                             contentTypes.add (ContentType.NOTES);
                             break;
 
@@ -1964,7 +1976,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                                 return null;
                             // Unstretched audio cannot be transposed
                             final double pitch = playRateParams.length > 2 ? playRateParams[2] : 0;
-                            final boolean isTransposed = Math.abs (pitch) >= LEVEL_TOLERANCE;
+                            final boolean isTransposed = Math.abs (pitch) >= LEVEL_TOLERANCE || getTakeEnvelope (takeChunk, ReaperTags.ITEM_PITCH_ENVELOPE).isPresent ();
                             if (playRate == 1 && !isTransposed || clipDuration <= 0)
                             {
                                 internalClip.content = audio;
@@ -1985,18 +1997,21 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                                 internalClip.content = createWarps (audio, sourceLength, sourceLength * factor);
                             }
 
-                            // The envelopes contain the static values as well. The panorama
-                            // envelope is
-                            // inverted: 1 is left
+                            // The envelopes contain the static values as well
                             final ItemLevel itemLevel = getItemLevel (itemChunk, takeChunk);
-                            final List<RealPoint> volumeEnvelope = convertTakeEnvelope (takeChunk, ReaperTags.ITEM_VOLUME_ENVELOPE, value -> value * itemLevel.volume, playRate, clipPosition, beatsAndTime);
+                            final List<RealPoint> muteEnvelope = convertTakeEnvelope (takeChunk, ReaperTags.ITEM_MUTE_ENVELOPE, value -> value, playRate, clipPosition, beatsAndTime);
+                            final List<RealPoint> volumeEnvelope = combineVolumeAndMute (convertTakeEnvelope (takeChunk, ReaperTags.ITEM_VOLUME_ENVELOPE, value -> value * itemLevel.volume, playRate, clipPosition, beatsAndTime), muteEnvelope, itemLevel.volume);
                             if (!volumeEnvelope.isEmpty ())
                                 envelopes.put (ExpressionType.GAIN, volumeEnvelope);
+                            // The panorama envelope is inverted: 1 is left
                             final List<RealPoint> panoramaEnvelope = convertTakeEnvelope (takeChunk, ReaperTags.ITEM_PANORAMA_ENVELOPE, value -> Math.clamp (itemLevel.panorama - value, -1, 1), playRate, clipPosition, beatsAndTime);
                             if (!panoramaEnvelope.isEmpty ())
                                 envelopes.put (ExpressionType.PAN, panoramaEnvelope);
+                            final List<RealPoint> pitchEnvelope = convertTakeEnvelope (takeChunk, ReaperTags.ITEM_PITCH_ENVELOPE, value -> pitch + value, playRate, clipPosition, beatsAndTime);
+                            if (!pitchEnvelope.isEmpty ())
+                                envelopes.put (ExpressionType.TRANSPOSE, pitchEnvelope);
                             final ItemLevel staticLevel = new ItemLevel (volumeEnvelope.isEmpty () ? itemLevel.volume : 1, panoramaEnvelope.isEmpty () ? itemLevel.panorama : 0, itemLevel.isPhaseInverted);
-                            internalClip.content = addItemExpressions (internalClip.content, staticLevel, isTransposed ? pitch : 0);
+                            internalClip.content = addItemExpressions (internalClip.content, staticLevel, isTransposed && pitchEnvelope.isEmpty () ? pitch : 0);
                             contentTypes.add (ContentType.AUDIO);
                             break;
 
@@ -2045,8 +2060,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
 
     /**
-     * Convert the volume or panorama envelope of a take. The positions are in the time of the audio
-     * file, which means that they are affected by the play rate.
+     * Convert an envelope of a take. The positions are in the time of the audio file, which means
+     * that they are affected by the play rate.
      *
      * @param takeChunk The take chunk
      * @param envelopeName The name of the envelope
@@ -2071,6 +2086,48 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         }
         removeHiddenPoints (points);
         return points;
+    }
+
+
+    /**
+     * There is no mute expression in a DAWproject. Therefore, set the volume to 0 where the take is
+     * muted.
+     *
+     * @param volumeEnvelope The points of the volume envelope, might be empty
+     * @param muteEnvelope The points of the mute envelope, 1 is not muted, might be empty
+     * @param volume The volume to use if there is no volume envelope
+     * @return The combined envelope
+     */
+    private static List<RealPoint> combineVolumeAndMute (final List<RealPoint> volumeEnvelope, final List<RealPoint> muteEnvelope, final double volume)
+    {
+        if (muteEnvelope.isEmpty ())
+            return volumeEnvelope;
+
+        final List<RealPoint> volumePoints = volumeEnvelope.isEmpty () ? Collections.singletonList (createRealPoint (0, volume, false)) : volumeEnvelope;
+        final List<Point> points = new ArrayList<> ();
+        for (int i = 0; i < muteEnvelope.size (); i++)
+        {
+            // The value of the first point is also valid before it
+            final double start = i == 0 ? 0 : Math.max (0, muteEnvelope.get (i).time.doubleValue ());
+            final double end = i + 1 < muteEnvelope.size () ? muteEnvelope.get (i + 1).time.doubleValue () : Double.POSITIVE_INFINITY;
+            if (end <= start)
+                continue;
+            if (muteEnvelope.get (i).value.doubleValue () < 0.5)
+                points.add (createRealPoint (start, 0, false));
+            else
+            {
+                addEnvelopeRange (points, volumePoints, start, end, 0);
+                // The volume is constant after the last point, there must be no ramp to the next one
+                final RealPoint lastPoint = (RealPoint) points.get (points.size () - 1);
+                if (lastPoint.time.doubleValue () < end)
+                    lastPoint.interpolation = Interpolation.HOLD;
+            }
+        }
+
+        final List<RealPoint> result = new ArrayList<> ();
+        for (final Point point: points)
+            result.add ((RealPoint) point);
+        return result;
     }
 
 
@@ -2160,7 +2217,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
             for (final Map.Entry<ExpressionType, List<RealPoint>> envelope: envelopes.entrySet ())
             {
                 final Points points = new Points ();
-                points.unit = Unit.LINEAR;
+                points.unit = envelope.getKey () == ExpressionType.TRANSPOSE ? Unit.SEMITONES : Unit.LINEAR;
                 points.target.expression = envelope.getKey ();
                 addEnvelopeRange (points.points, envelope.getValue (), position, position + length, contentStart - position);
                 harmonizeInterpolation (points.points);
@@ -2322,10 +2379,12 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
      * @param lanes The lanes where to add the MIDI events
      * @param beatsAndTime The beats and/or time conversion information
      * @param playRate The play rate of the item
+     * @param volume The volume of the item, which changes the velocity of the notes
+     * @param transpose The pitch of the item in semitones
      * @return The end of the MIDI events
      * @throws ParseException Could not parse the notes
      */
-    private double convertMIDI (final Chunk sourceChunk, final Lanes lanes, final BeatsAndTime beatsAndTime, final double playRate) throws ParseException
+    private double convertMIDI (final Chunk sourceChunk, final Lanes lanes, final BeatsAndTime beatsAndTime, final double playRate, final double volume, final int transpose) throws ParseException
     {
         final Notes notes = new Notes ();
         lanes.lanes.add (notes);
@@ -2340,6 +2399,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
         // Handle all MIDI events
         final List<ReaperMidiEvent> noteStarts = new ArrayList<> ();
+        int notesOutOfRange = 0;
         long currentPosition = 0;
         for (final Node childNode: sourceChunk.getChildNodes ())
         {
@@ -2370,6 +2430,13 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                     }
                     noteStarts.remove (noteStart);
 
+                    final int key = noteStart.getData1 () + transpose;
+                    if (key < 0 || key > 127)
+                    {
+                        notesOutOfRange++;
+                        break;
+                    }
+
                     final Note note = new Note ();
                     note.channel = channel;
 
@@ -2377,8 +2444,9 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                     final double length = (midiEvent.getPosition () - noteStart.getPosition ()) / ticksPerQuarterNote;
                     note.time = Double.valueOf (handleMIDITime (beatsAndTime, position));
                     note.duration = Double.valueOf (handleMIDITime (beatsAndTime, length));
-                    note.key = noteStart.getData1 ();
-                    note.velocity = Double.valueOf (noteStart.getData2 () / 127.0);
+                    note.key = key;
+                    // The volume of the item changes the velocity
+                    note.velocity = Double.valueOf (Math.clamp (noteStart.getData2 () * volume, 1, 127) / 127.0);
                     note.releaseVelocity = Double.valueOf (midiEvent.getData2 () / 127.0);
 
                     notes.notes.add (note);
@@ -2386,7 +2454,10 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
                 // Polyphonic Aftertouch
                 case 0xA0:
-                    final Points paPoints = getEnvelopes (envelopes, ExpressionType.POLY_PRESSURE, channel, midiEvent.getData1 ());
+                    final int pressureKey = midiEvent.getData1 () + transpose;
+                    if (pressureKey < 0 || pressureKey > 127)
+                        break;
+                    final Points paPoints = getEnvelopes (envelopes, ExpressionType.POLY_PRESSURE, channel, pressureKey);
                     addPoint (paPoints, midiEvent, ticksPerQuarterNote, MidiBytes.TWO);
                     break;
 
@@ -2425,6 +2496,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
         if (!noteStarts.isEmpty ())
             this.notifier.logError ("IDS_NOTIFY_ERR_NOTES_WITHOUT_END", Integer.toString (noteStarts.size ()));
+        if (notesOutOfRange > 0)
+            this.notifier.logError ("IDS_NOTIFY_TRANSPOSED_NOTES_OUT_OF_RANGE", Integer.toString (notesOutOfRange));
 
         // Add all MIDI envelopes
         for (final Map<Integer, Map<Integer, Points>> expEnvelopes: envelopes.values ())

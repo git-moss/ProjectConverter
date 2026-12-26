@@ -18,9 +18,9 @@ jobs:
         run: mkdir -p output
       
       - name: Convert MD files to PDF
-        uses: docker://pandoc/latex:2.9
+        uses: docker://ghcr.io/pandoc/latex:3.10-ubuntu
         with:
-          args: --standalone --toc -V geometry:margin=2.5cm --number-sections --output=output/ProjectConverter-Manual.pdf README.md
+          args: --standalone --toc -V geometry:margin=2.5cm --number-sections --output=output/ProjectConverter-Manual.pdf documentation/README.md documentation/README-MACOS.md documentation/CHANGELOG.md
       
       - name: Publish result
         uses: actions/upload-artifact@v7

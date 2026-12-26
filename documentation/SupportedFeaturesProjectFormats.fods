@@ -1,0 +1,1731 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:config="urn:oasis:names:tc:opendocument:xmlns:config:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:ooo="http://openoffice.org/2004/office" xmlns:calcext="urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.spreadsheet">
+ <office:settings>
+  <config:config-item-set config:name="ooo:view-settings">
+   <config:config-item-map-indexed config:name="Views">
+    <config:config-item-map-entry>
+     <config:config-item config:name="ViewId" config:type="string">view1</config:config-item>
+     <config:config-item-map-named config:name="Tables">
+      <config:config-item-map-entry config:name="Project">
+       <config:config-item config:name="HorizontalSplitMode" config:type="short">2</config:config-item>
+       <config:config-item config:name="VerticalSplitMode" config:type="short">2</config:config-item>
+       <config:config-item config:name="HorizontalSplitPosition" config:type="int">2</config:config-item>
+       <config:config-item config:name="VerticalSplitPosition" config:type="int">1</config:config-item>
+       <config:config-item config:name="ActiveSplitRange" config:type="short">3</config:config-item>
+       <config:config-item config:name="PositionLeft" config:type="int">0</config:config-item>
+       <config:config-item config:name="PositionRight" config:type="int">2</config:config-item>
+       <config:config-item config:name="PositionTop" config:type="int">0</config:config-item>
+       <config:config-item config:name="PositionBottom" config:type="int">1</config:config-item>
+      </config:config-item-map-entry>
+     </config:config-item-map-named>
+     <config:config-item config:name="ActiveTable" config:type="string">Project</config:config-item>
+    </config:config-item-map-entry>
+   </config:config-item-map-indexed>
+  </config:config-item-set>
+ </office:settings>
+ <office:font-face-decls>
+  <style:font-face style:name="Arial" svg:font-family="Arial" style:font-family-generic="swiss"/>
+ </office:font-face-decls>
+ <office:styles>
+  <style:default-style style:family="table-cell">
+   <style:text-properties style:font-name="Arial" fo:font-size="10pt" fo:language="en" fo:country="US"/>
+  </style:default-style>
+  <style:style style:name="Default" style:family="table-cell"/>
+ </office:styles>
+ <office:automatic-styles>
+  <style:style style:name="co1" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="0.5cm"/>
+  </style:style>
+  <style:style style:name="co2" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="1.6cm"/>
+  </style:style>
+  <style:style style:name="co3" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="2.2cm"/>
+  </style:style>
+  <style:style style:name="co4" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="2.22cm"/>
+  </style:style>
+  <style:style style:name="co5" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="2.38cm"/>
+  </style:style>
+  <style:style style:name="co6" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="2.43cm"/>
+  </style:style>
+  <style:style style:name="co7" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="2.44cm"/>
+  </style:style>
+  <style:style style:name="co8" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="2.54cm"/>
+  </style:style>
+  <style:style style:name="co9" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="2.65cm"/>
+  </style:style>
+  <style:style style:name="co10" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="2.7cm"/>
+  </style:style>
+  <style:style style:name="co11" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="2.76cm"/>
+  </style:style>
+  <style:style style:name="co12" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="2.83cm"/>
+  </style:style>
+  <style:style style:name="co13" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="2.86cm"/>
+  </style:style>
+  <style:style style:name="co14" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="2.9cm"/>
+  </style:style>
+  <style:style style:name="co15" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="2.92cm"/>
+  </style:style>
+  <style:style style:name="co16" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="2.97cm"/>
+  </style:style>
+  <style:style style:name="co17" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="3.03cm"/>
+  </style:style>
+  <style:style style:name="co18" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="3.08cm"/>
+  </style:style>
+  <style:style style:name="co19" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="3.1cm"/>
+  </style:style>
+  <style:style style:name="co20" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="3.17cm"/>
+  </style:style>
+  <style:style style:name="co21" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="3.2cm"/>
+  </style:style>
+  <style:style style:name="co22" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="3.23cm"/>
+  </style:style>
+  <style:style style:name="co23" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="3.29cm"/>
+  </style:style>
+  <style:style style:name="co24" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="3.37cm"/>
+  </style:style>
+  <style:style style:name="co25" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="3.5cm"/>
+  </style:style>
+  <style:style style:name="co26" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="3.51cm"/>
+  </style:style>
+  <style:style style:name="co27" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="3.63cm"/>
+  </style:style>
+  <style:style style:name="co28" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="3.73cm"/>
+  </style:style>
+  <style:style style:name="co29" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="3.99cm"/>
+  </style:style>
+  <style:style style:name="co30" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="4.03cm"/>
+  </style:style>
+  <style:style style:name="co31" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="4.15cm"/>
+  </style:style>
+  <style:style style:name="co32" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="4.26cm"/>
+  </style:style>
+  <style:style style:name="co33" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="4.5cm"/>
+  </style:style>
+  <style:style style:name="co34" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="4.63cm"/>
+  </style:style>
+  <style:style style:name="co35" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="4.77cm"/>
+  </style:style>
+  <style:style style:name="co36" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="4.83cm"/>
+  </style:style>
+  <style:style style:name="co37" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="5.45cm"/>
+  </style:style>
+  <style:style style:name="ro1" style:family="table-row">
+   <style:table-row-properties style:row-height="0.95cm" fo:break-before="auto" style:use-optimal-row-height="false"/>
+  </style:style>
+  <style:style style:name="ro2" style:family="table-row">
+   <style:table-row-properties style:row-height="1.75cm" fo:break-before="auto" style:use-optimal-row-height="false"/>
+  </style:style>
+  <style:style style:name="ta1" style:family="table" style:master-page-name="Default">
+   <style:table-properties table:display="true" style:writing-mode="lr-tb"/>
+  </style:style>
+  <style:style style:name="cename" style:family="table-cell" style:parent-style-name="Default">
+   <style:table-cell-properties style:text-align-source="fix" style:repeat-content="false" fo:wrap-option="wrap" fo:border="0.06pt solid #808080" style:vertical-align="top"/>
+   <style:paragraph-properties fo:text-align="start" fo:margin-left="0cm"/>
+   <style:text-properties style:font-name="Arial" fo:color="#000000" fo:font-weight="bold" style:font-weight-asian="bold" style:font-weight-complex="bold"/>
+  </style:style>
+  <style:style style:name="cehead" style:family="table-cell" style:parent-style-name="Default">
+   <style:table-cell-properties fo:background-color="#cccccc" style:text-align-source="fix" style:repeat-content="false" fo:wrap-option="wrap" fo:border="0.06pt solid #808080" style:vertical-align="top"/>
+   <style:paragraph-properties fo:text-align="start" fo:margin-left="0cm"/>
+   <style:text-properties style:font-name="Arial" fo:color="#000000" fo:font-weight="bold" style:font-weight-asian="bold" style:font-weight-complex="bold"/>
+  </style:style>
+  <style:style style:name="ceio" style:family="table-cell" style:parent-style-name="Default">
+   <style:table-cell-properties fo:background-color="#b4c7dc" style:text-align-source="fix" style:repeat-content="false" fo:wrap-option="wrap" fo:border="0.06pt solid #808080" style:vertical-align="top"/>
+   <style:paragraph-properties fo:text-align="start" fo:margin-left="0cm"/>
+   <style:text-properties style:font-name="Arial" fo:color="#000000" fo:font-weight="bold" style:font-weight-asian="bold" style:font-weight-complex="bold"/>
+  </style:style>
+  <style:style style:name="cesep" style:family="table-cell" style:parent-style-name="Default">
+   <style:table-cell-properties fo:background-color="#eeeeee" style:text-align-source="fix" style:repeat-content="false" fo:wrap-option="wrap" fo:border="0.06pt solid #808080" style:vertical-align="top"/>
+   <style:paragraph-properties fo:text-align="start" fo:margin-left="0cm"/>
+   <style:text-properties style:font-name="Arial" fo:color="#000000"/>
+  </style:style>
+  <style:style style:name="ceg" style:family="table-cell" style:parent-style-name="Default">
+   <style:table-cell-properties fo:background-color="#81d41a" style:text-align-source="fix" style:repeat-content="false" fo:wrap-option="wrap" fo:border="0.06pt solid #808080" style:vertical-align="top"/>
+   <style:paragraph-properties fo:text-align="start" fo:margin-left="0cm"/>
+   <style:text-properties style:font-name="Arial" fo:color="#000000"/>
+  </style:style>
+  <style:style style:name="ceo" style:family="table-cell" style:parent-style-name="Default">
+   <style:table-cell-properties fo:background-color="#ffbf00" style:text-align-source="fix" style:repeat-content="false" fo:wrap-option="wrap" fo:border="0.06pt solid #808080" style:vertical-align="top"/>
+   <style:paragraph-properties fo:text-align="start" fo:margin-left="0cm"/>
+   <style:text-properties style:font-name="Arial" fo:color="#000000"/>
+  </style:style>
+  <style:style style:name="cer" style:family="table-cell" style:parent-style-name="Default">
+   <style:table-cell-properties fo:background-color="#ff4000" style:text-align-source="fix" style:repeat-content="false" fo:wrap-option="wrap" fo:border="0.06pt solid #808080" style:vertical-align="top"/>
+   <style:paragraph-properties fo:text-align="start" fo:margin-left="0cm"/>
+   <style:text-properties style:font-name="Arial" fo:color="#000000"/>
+  </style:style>
+  <style:page-layout style:name="pm1">
+   <style:page-layout-properties style:print-orientation="landscape" fo:page-width="29.7cm" fo:page-height="21cm" fo:margin="1cm"/>
+  </style:page-layout>
+ </office:automatic-styles>
+ <office:master-styles>
+  <style:master-page style:name="Default" style:page-layout-name="pm1"/>
+ </office:master-styles>
+ <office:body>
+  <office:spreadsheet>
+   <table:table table:name="Project" table:style-name="ta1">
+    <table:table-column table:style-name="co21" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co2" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co18" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co13" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co4" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co26" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co27" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co25" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co4" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co7" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co23" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co28" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co37" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co4" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co11" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co22" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co6" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co5" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co19" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co14" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co35" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co23" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co29" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co29" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co32" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co32" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co36" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co5" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co5" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co5" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co20" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co13" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co4" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co34" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co4" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co18" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co23" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co24" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co7" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co23" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co29" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co29" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co10" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co15" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co4" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co12" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co12" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co17" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co15" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co7" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co33" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co7" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co7" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co8" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co4" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co4" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co30" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co7" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co31" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co7" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co28" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co18" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co23" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co16" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co6" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co16" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co16" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co12" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co7" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co6" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co5" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co15" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co4" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co19" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co12" table:default-cell-style-name="Default"/>
+    <table:table-row table:style-name="ro1">
+     <table:table-cell table:style-name="cename"/>
+     <table:table-cell table:style-name="ceio"/>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>Project</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>file format</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>application</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>Metadata</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>title</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>artist</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>album</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>original artist</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>composer</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>songwriter</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>producer</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>arranger</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>year</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>genre</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>copyright</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>website</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>comment</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>Transport</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>time base</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>tempo</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>time signature</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>tempo automation</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>time signature automation</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>Marker</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>position</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>name</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>color</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>comment</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>Scene (Clip Launcher)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>clips</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>name</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>color / comment</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>stop button</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>Track</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>name</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>color</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>comment</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>folder</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>content type</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>loaded (active)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>Channel</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>role</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>audio channels</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>volume</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>panorama</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>mute</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>solo</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>output</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>Send</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>volume</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>panorama</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>enabled</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>type (pre / post)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>destination</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>Device</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>VST 2</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>VST 3</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>CLAP</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>AU</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>built-in devices</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>state</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>name</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>ID</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>vendor</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>version</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>role</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>enabled</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>loaded</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>parameters</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>Automation</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>interpolation</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>volume</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>panorama</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>mute</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>send volume</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>send panorama</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>VST 2 parameters</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>VST 3 parameters</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>CLAP parameters</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>device enabled</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>Clip</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>name</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>color</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>comment</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>position / duration</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>play start</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>loop</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>fade-in / fade-out</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>mute</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>nested clips</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>linked clips</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>Notes</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>position / duration</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>channel</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>key</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>velocity</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>release velocity</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>note expressions</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>MIDI Envelopes</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>continuous controller</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>pitch bend</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>channel aftertouch</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>polyphonic aftertouch</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>program change</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>on a track</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>Audio</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>file</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>external file</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>sample rate / channels</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>time stretching</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>stretch algorithm</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>gain</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>panorama</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>transpose</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>timbre / formant</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>Video</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>file</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>time stretching</text:p>
+     </table:table-cell>
+    </table:table-row>
+    <table:table-row table:style-name="ro2">
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>DAWproject</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceio" office:value-type="string" calcext:value-type="string">
+      <text:p>Read</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>project.xml, metadata.xml</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>name, version</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Title</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Artist</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Album</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>OriginalArtist</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Composer</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Songwriter</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Producer</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Arranger</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Year</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Genre</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Copyright</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Website</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Comment</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>beats, seconds</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Tempo</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>TimeSignature</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>TempoAutomation</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>TimeSignatureAutomation</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>time</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>name</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>color</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>comment</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>ClipSlot</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>name</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>color, comment</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>hasStop</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>name</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>color</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>comment</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>nested Track</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>contentType</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>loaded</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>regular, master, effect, submix, vca</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>audioChannels</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Volume</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Pan</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Mute</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>solo</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>destination</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Volume</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Pan</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Enable</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>type</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>destination</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Vst2Plugin</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Vst3Plugin</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>ClapPlugin</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>AuPlugin</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>BuiltinDevice, Equalizer, Compressor, NoiseGate, Limiter</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>State</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>deviceName</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>deviceID</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>deviceVendor</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>pluginVersion</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>instrument, noteFX, audioFX, analyzer</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Enabled</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>loaded</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Parameters</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>hold, linear</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Points</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Points</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Points</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Points</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Points</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Points</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Points</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Points</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Points</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>name</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>color</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>comment</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>time, duration</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>playStart</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>loopStart, loopEnd</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>fadeInTime, fadeOutTime</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>enable</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Clips</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>reference</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>time, duration</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>channel</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>key</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>vel</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>rel</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>gain, pan, transpose, timbre, formant, pressure</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>channelController</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>pitchBend</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>channelPressure</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>polyPressure</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>programChange</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Points</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>File</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>external</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>sampleRate, channels</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Warps</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>algorithm</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>gain</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>pan</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>transpose</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>timbre, formant</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>File</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Warps</text:p>
+     </table:table-cell>
+    </table:table-row>
+    <table:table-row table:style-name="ro2">
+     <table:covered-table-cell table:style-name="cehead"/>
+     <table:table-cell table:style-name="ceio" office:value-type="string" calcext:value-type="string">
+      <text:p>Write</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>ClipSlot or as arrangement (option)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>name or marker (option)</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>external (path is not modified)</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+    </table:table-row>
+    <table:table-row table:style-name="ro2">
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Reaper</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceio" office:value-type="string" calcext:value-type="string">
+      <text:p>Read</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>RPP</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>name, version</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>ID3:TIT2</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>AUTHOR, ID3:TPE1</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>ID3:TALB</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>ID3:TPE2</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>AUTHOR, ID3:TCOM (shared with songwriter)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>AUTHOR, ID3:TCOM (shared with composer)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>AUTHOR, ID3:TIPL</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Reaper</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>ID3:TYER</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>ID3:TCON</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>ID3:TCOP</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Reaper</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>NOTES, ID3:COMM</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>always seconds</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>TEMPO</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>TEMPO</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>TEMPOENVEX</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>TEMPOENVEX</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>MARKER</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>MARKER</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>MARKER</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Reaper</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer"/>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
+      <text:p>not in Reaper</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
+      <text:p>not in Reaper</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
+      <text:p>not in Reaper</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Reaper</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>NAME</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>PEAKCOL</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not in Reaper</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>ISBUS</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>from the items</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
+      <text:p>not in Reaper</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>regular, master, effect</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>NCHAN, MASTER_NCH</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>VOLPAN, MASTER_VOLUME (max. 0dB)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>VOLPAN, MASTER_VOLUME</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>MUTESOLO, MASTERMUTESOLO</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>MUTESOLO, MASTERMUTESOLO</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>MAINSEND, AUXRECV (only one output)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>AUXRECV</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>AUXRECV</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>AUXRECV</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>AUXRECV (pre-FX becomes pre-fader)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>AUXRECV</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>VST</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>VST</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>CLAP</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>VST / CLAP chunk</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>VST / CLAP</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>VST / CLAP</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>part of the name</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>not available</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>instrument, audioFX</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>BYPASS</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>BYPASS (offline)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>only automated ones</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>curves become linear</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>VOLENV2, MASTERVOLENV2 (not Pre-FX)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>PANENV2, MASTERPANENV2 (not Pre-FX)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>MUTEENV (not of the master)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>AUXVOLENV</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>PARMENV (no automation items)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>PARMENV (no automation items)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>PARMENV (no automation items)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>NAME</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>NOTES</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>POSITION, LENGTH</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>SOFFS</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>LOOP</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>FADEIN, FADEOUT</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>MUTE</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
+      <text:p>not in Reaper</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer"/>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>MIDI</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>MIDI</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>MIDI, item pitch</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>MIDI, item volume</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>MIDI</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer"/>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>MIDI</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>MIDI</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>MIDI</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>MIDI</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>MIDI</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
+      <text:p>only in items</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>WAVE, FLAC, MP3, VORBIS</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>option</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>from the audio file</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>PLAYRATE (no stretch markers)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>raw, stretch, repitch</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>VOLPAN, VOLENV, MUTEENV</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>VOLPAN, PANENV</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>PLAYRATE, PITCHENV</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>only the audio of MP4 / QuickTime</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>PLAYRATE (only the audio)</text:p>
+     </table:table-cell>
+    </table:table-row>
+    <table:table-row table:style-name="ro2">
+     <table:covered-table-cell table:style-name="cehead"/>
+     <table:table-cell table:style-name="ceio" office:value-type="string" calcext:value-type="string">
+      <text:p>Write</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>RPP and media files in a folder</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="ceo"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>as arrangement (option)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>region (option)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>only folders, tracks have no type</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>LOCK, plug-ins are set offline</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>master (needs to be named "Master"), all others are tracks</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>VOLPAN, MASTER_VOLUME</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>MAINSEND, AUXRECV (not from a group directly to the master)</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>AUXRECV</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>instrument, all others are effects</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>hold, linear</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>VOLENV2, MASTERVOLENV2</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>PANENV2, MASTERPANENV2</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>PARMENV</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>PARMENV</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
+      <text:p>the value range is not available</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>one item for each pass</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>FADEIN, FADEOUT (nested clips: only first / last item)</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>flattened to items</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>copied</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>MIDI</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>MIDI</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>only pressure (as polyphonic aftertouch)</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>only where there is a MIDI item</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>copied to the project folder</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>not needed, from the audio file</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>PLAYRATE (only 2 warp points)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>only repitch</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>VOLPAN, VOLENV</text:p>
+     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="cer"/>
+     <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceo"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>VIDEO</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>PLAYRATE (only 2 warp points)</text:p>
+     </table:table-cell>
+    </table:table-row>
+   </table:table>
+  </office:spreadsheet>
+ </office:body>
+</office:document>

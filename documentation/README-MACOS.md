@@ -1,4 +1,4 @@
-# macOS
+# Notes for macOS
 
 ## Mojave and later
 
@@ -9,7 +9,7 @@ But instead of telling you so, you get an error that the files are corrupted
 To fix it open the Terminal app and enter the application folder:
 
 ```sh
-cd /Applications/ConvertWithMoss.app
+cd /Applications/ProjectConverter.app
 ```
 
 Then remove the evil flag (Requires your administrator password):
@@ -41,8 +41,12 @@ It got worse on macOS 13 and you need to take another step:
 * after you did the xattr thing run it again and click away the error.
 * now open the system settings and go to *Privacy & Security Settings*.
 * at the very end there should now be a message saying something like
-  'publisher of ConvertWithMoss could not identified'.
+  'publisher of ProjectConverter could not identified'.
 * Click on the allow anyway button
-* when you start ConvertWithMoss again you need to click away another 1000 dialogs but then it works.
+* when you start ProjectConverter again you need to click away another 1000 dialogs but then it works.
 
 Finally, have fun.
+
+<div style="page-break-after: always; visibility: hidden"> 
+\pagebreak 
+</div>

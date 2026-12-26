@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -967,7 +968,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         final Chunk clapChunk = addChunk (fxChunk, ReaperTags.CHUNK_CLAP, createDeviceName (clapPlugin), clapPlugin.deviceID, "");
         try (final InputStream in = mediaFiles.stream (clapPlugin.state.path))
         {
-            new ClapChunkHandler ().fileToChunk (in, clapChunk);
+            new ClapChunkHandler (clapPlugin.deviceID).fileToChunk (in, clapChunk);
         }
         catch (final FileNotFoundException _)
         {
@@ -1393,8 +1394,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
             this.convertMIDI (trackChunk, itemChunk, parameters, clip, timelines, itemRange, isFirst);
             timelines.removeIf (timeline -> timeline instanceof Notes || isMidiEnvelope (timeline));
         }
-        final Optional<Points> volumeEnvelope = isMidiContent (content) ? Optional.empty () : removeEnvelope (timelines, ExpressionType.GAIN, tempoMap, itemRange);
-        final Optional<Points> panoramaEnvelope = isMidiContent (content) ? Optional.empty () : removeEnvelope (timelines, ExpressionType.PAN, tempoMap, itemRange);
+        final List<Points> envelopes = isMidiContent (content) ? Collections.emptyList () : removeEnvelopes (timelines, tempoMap, itemRange);
         final double pitch = isMidiContent (content) ? 0 : convertItemExpressions (itemChunk, tempoMap, timelines, itemRange);
 
         for (final Timeline timeline: timelines)
@@ -1405,55 +1405,68 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         if (pitch != 0 && playRateNode.isPresent ())
             playRateNode.get ().getParameters ().set (2, Double.toString (pitch));
         final double playRate = playRateNode.isPresent () ? Double.parseDouble (playRateNode.get ().getParameters ().get (0)) : 1;
-        if (volumeEnvelope.isPresent ())
-            createTakeEnvelope (itemChunk, tempoMap, volumeEnvelope.get (), itemRange, playRate);
-        if (panoramaEnvelope.isPresent ())
-            createTakeEnvelope (itemChunk, tempoMap, panoramaEnvelope.get (), itemRange, playRate);
+        for (final Points envelope: envelopes)
+            createTakeEnvelope (itemChunk, tempoMap, envelope, itemRange, playRate);
     }
 
 
     /**
-     * Find an expression which changes during the item and remove it from the content.
+     * Find the expressions which change during the item and remove them from the content.
      *
      * @param timelines The content of the clip
-     * @param type The type of the expression
      * @param tempoMap The tempo map
      * @param itemRange The range of the item
-     * @return The expression, empty if there is none or if it is constant
+     * @return The expressions, not more than one of each type
      */
-    private static Optional<Points> removeEnvelope (final List<Timeline> timelines, final ExpressionType type, final TempoMap tempoMap, final ItemRange itemRange)
+    private static List<Points> removeEnvelopes (final List<Timeline> timelines, final TempoMap tempoMap, final ItemRange itemRange)
     {
+        final Map<ExpressionType, Points> envelopes = new EnumMap<> (ExpressionType.class);
         for (final Timeline timeline: timelines)
-            if (timeline instanceof final Points points && isItemExpression (points) && points.target.expression == type && !points.points.isEmpty () && getConstantValue (points, tempoMap, itemRange).isEmpty () && points.points.stream ().allMatch (point -> point instanceof final RealPoint realPoint && realPoint.time != null && realPoint.value != null))
-            {
-                timelines.remove (points);
-                return Optional.of (points);
-            }
-        return Optional.empty ();
+            if (timeline instanceof final Points points && isItemExpression (points) && !points.points.isEmpty () && getConstantValue (points, tempoMap, itemRange).isEmpty () && points.points.stream ().allMatch (point -> point instanceof final RealPoint realPoint && realPoint.time != null && realPoint.value != null))
+                envelopes.putIfAbsent (points.target.expression, points);
+        timelines.removeAll (envelopes.values ());
+        return new ArrayList<> (envelopes.values ());
     }
 
 
     /**
-     * Create the volume or panorama envelope of a take. The positions are in the time of the media
-     * file, which means that they are affected by the play rate.
+     * Create the volume, panorama or pitch envelope of a take. The positions are in the time of the
+     * media file, which means that they are affected by the play rate.
      *
      * @param itemChunk The item chunk
      * @param tempoMap The tempo map
-     * @param points The gain or panorama expression
+     * @param points The gain, panorama or transpose expression
      * @param itemRange The range of the item
      * @param playRate The play rate of the item
      */
     private static void createTakeEnvelope (final Chunk itemChunk, final TempoMap tempoMap, final Points points, final ItemRange itemRange, final double playRate)
     {
-        final boolean isVolume = points.target.expression == ExpressionType.GAIN;
-        // The panorama envelope is inverted: 1 is left
-        final DoubleUnaryOperator valueConverter = isVolume ? value -> Math.max (0, value) : value -> 0 - Math.clamp (value, -1, 1);
+        final String envelopeName;
+        final DoubleUnaryOperator valueConverter;
+        switch (points.target.expression)
+        {
+            case GAIN:
+                envelopeName = ReaperTags.ITEM_VOLUME_ENVELOPE;
+                valueConverter = value -> Math.max (0, value);
+                break;
 
-        final Chunk envelopeChunk = addChunk (itemChunk, isVolume ? ReaperTags.ITEM_VOLUME_ENVELOPE : ReaperTags.ITEM_PANORAMA_ENVELOPE);
+            case PAN:
+                envelopeName = ReaperTags.ITEM_PANORAMA_ENVELOPE;
+                // The panorama envelope is inverted: 1 is left
+                valueConverter = value -> 0 - Math.clamp (value, -1, 1);
+                break;
+
+            default:
+                envelopeName = ReaperTags.ITEM_PITCH_ENVELOPE;
+                valueConverter = value -> value;
+                break;
+        }
+
+        final Chunk envelopeChunk = addChunk (itemChunk, envelopeName);
         addNode (envelopeChunk, ReaperTags.ENVELOPE_ACTIVE, "1", "-1");
         addNode (envelopeChunk, ReaperTags.ENVELOPE_VISIBLE, "1", "1", "1");
         // 1 = fader scaling, like in all other volume envelopes
-        if (isVolume)
+        if (points.target.expression == ExpressionType.GAIN)
             addNode (envelopeChunk, ReaperTags.ENVELOPE_VOLUME_TYPE, "1");
 
         final boolean isBeats = TimeUtils.updateIsBeats (points, itemRange.contentIsBeats);

@@ -54,6 +54,7 @@
   * Fixed: DAWproject to Reaper: Comments of clips were lost if the clip did not contain other clips.
 * MIDI items
   * New: DAWproject to Reaper: Continuous controllers, pitch bend, aftertouch and program changes are converted. The pressure of notes is converted to polyphonic aftertouch.
+  * New: Reaper to DAWproject: The volume and pitch of MIDI items is applied to the velocity and key of the notes.
   * Fixed: Reaper to DAWproject: The values of continuous controllers, pitch bend, aftertouch and program changes had a wrong range.
   * Fixed: DAWproject to Reaper: MIDI clips with a play start were empty or missed notes (#26).
   * Fixed: DAWproject to Reaper: Directly following notes with the same key could be wrong if the notes were not sorted by time.
@@ -64,7 +65,8 @@
   * Fixed: DAWproject to Reaper: Note positions and velocities could be slightly too low. Notes without a velocity were silent.
 * Audio and video items
   * New: The volume, panorama and pitch of audio items is converted.
-  * New: The volume and panorama envelopes of the takes of audio items are converted.
+  * New: The volume, panorama and pitch envelopes of the takes of audio items are converted.
+  * New: Reaper to DAWproject: The mute envelope of the takes of audio items is converted to volume changes.
   * New: Added support for MP3, OGG and FLAC.
   * New: Reaper to DAWproject: The play rate of items is converted.
   * New: Video clips are converted from DAWproject to Reaper.
@@ -93,6 +95,7 @@
 * Plug-ins
   * New: VST 2 and VST 3 parameter automation is converted in both directions (thanks to Stefan Buhrmester).
   * New: Reaper to DAWproject: CLAP parameter automation is converted.
+  * Fixed: The state of CLAP plug-ins was not converted correctly. Bitwig could not find the plug-ins of converted Reaper projects.
   * Fixed: Reaper to DAWproject: VST 2 plug-ins of projects from older Reaper versions were missing.
   * Fixed: DAWproject to Reaper: The names of VST 2 presets contained additional characters.
   * Fixed: A plug-in with an invalid ID or a corrupted state does not stop the conversion anymore.

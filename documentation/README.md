@@ -3,8 +3,8 @@ title: The ProjectConverter Manual
 author: 
 - Jürgen Moßgraber
 header-includes:
-    \usepackage{fancyhdr}
-    \pagestyle{fancy}
+    - \usepackage{fancyhdr}
+    - \pagestyle{fancy}
 geometry: margin=2.5cm
 papersize: a4paper
 date:   \today
@@ -25,7 +25,7 @@ After that you can start the application ProjectConverter.
 
 > **Note**
 >
-> macOS users should read [README-MACOS.md][2] document for important notices.
+> macOS users should read the chapter *Notes for macOS* for important notices.
 
 ## Usage
 
@@ -118,7 +118,7 @@ Range markers are not supported.
 
 ### MIDI Items
 
-* Play rate (only from Reaper to DAWproject)
+* Play rate, volume and pitch (only from Reaper to DAWproject) - The volume is applied to the velocity and the pitch to the key of the notes.
 * Notes (position, duration, key, velocity, release velocity)
 * Envelopes - They can be stored in the clips or on the track of a DAWproject. Linear changes are converted to several MIDI events. The pressure of single notes is converted to polyphonic aftertouch.
 	* Polyphonic / Channel Aftertouch
@@ -131,7 +131,8 @@ Range markers are not supported.
 * Type: WAVE, FLAC, MP3 or OGG (Vorbis)
 * MP4 sources (DAWproject to Reaper)
 * The sample
-* Volume, panorama and pitch - Changes inside of a clip or item are only converted for the volume and panorama (gain and panorama expressions, volume and panorama envelopes of a take).
+* Volume, panorama and pitch, including changes inside of a clip or item (gain, panorama and transpose expressions, volume, panorama and pitch envelopes of a take)
+* Mute envelope of a take (Reaper to DAWproject only, converted to volume changes)
 * Play rate, including if the pitch is preserved - Only simple warps with 2 points can be converted to Reaper. If the tempo changes during a stretched item, the average tempo is used.
 
 ### Video Items
@@ -159,7 +160,7 @@ Range markers are not supported.
 
 * No clips in clips in Reaper: nested clips in a DAWproject are *flattened*, each visible part of a clip and each pass of a loop is a separate item.
 * If a clip with fades contains several clips, its fade-in is only applied to the first and its fade-out only to the last item in Reaper. As a workaround consolidate all clips before export.
-* Only the active take of a Reaper item is converted. The stretch markers, effects and envelopes (except volume and panorama) of an item or take, the volume, panorama and pitch of MIDI items as well as empty items are not converted.
+* Only the active take of a Reaper item is converted. The stretch markers and effects of an item or take, the take envelopes of MIDI items as well as empty items are not converted.
 * The volume and panorama envelopes of Reaper tracks which are applied before the effects (Pre-FX) are not converted.
 * Markers of a Reaper project are converted but regions are not.
 * The volume of the master track of a Reaper project is limited to 0dB.
@@ -179,13 +180,8 @@ Range markers are not supported.
 	* Timbre and formant expressions of clips and notes. Gain, panorama and transpose expressions of notes.
 	* Complex routings (beyond normal sends and the output of a track).
 
-## Changes
-
-All changes are listed in the [Changelog](CHANGELOG.md).
-
 <div style="page-break-after: always; visibility: hidden"> 
 \pagebreak 
 </div>
 
 [1]: https://mossgrabers.de/Software/ProjectConverter/ProjectConverter.html
-[2]: README-MACOS.md
