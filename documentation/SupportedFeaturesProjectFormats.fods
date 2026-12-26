@@ -68,55 +68,55 @@
    <style:table-column-properties fo:break-before="auto" style:column-width="2.76cm"/>
   </style:style>
   <style:style style:name="co12" style:family="table-column">
-   <style:table-column-properties fo:break-before="auto" style:column-width="2.83cm"/>
-  </style:style>
-  <style:style style:name="co13" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="2.86cm"/>
   </style:style>
-  <style:style style:name="co14" style:family="table-column">
+  <style:style style:name="co13" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="2.9cm"/>
   </style:style>
-  <style:style style:name="co15" style:family="table-column">
+  <style:style style:name="co14" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="2.92cm"/>
   </style:style>
-  <style:style style:name="co16" style:family="table-column">
+  <style:style style:name="co15" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="2.97cm"/>
   </style:style>
-  <style:style style:name="co17" style:family="table-column">
+  <style:style style:name="co16" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="3.03cm"/>
   </style:style>
-  <style:style style:name="co18" style:family="table-column">
+  <style:style style:name="co17" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="3.08cm"/>
   </style:style>
-  <style:style style:name="co19" style:family="table-column">
+  <style:style style:name="co18" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="3.1cm"/>
   </style:style>
-  <style:style style:name="co20" style:family="table-column">
+  <style:style style:name="co19" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="3.17cm"/>
   </style:style>
-  <style:style style:name="co21" style:family="table-column">
+  <style:style style:name="co20" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="3.2cm"/>
   </style:style>
-  <style:style style:name="co22" style:family="table-column">
+  <style:style style:name="co21" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="3.23cm"/>
   </style:style>
-  <style:style style:name="co23" style:family="table-column">
+  <style:style style:name="co22" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="3.29cm"/>
   </style:style>
-  <style:style style:name="co24" style:family="table-column">
+  <style:style style:name="co23" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="3.37cm"/>
   </style:style>
-  <style:style style:name="co25" style:family="table-column">
+  <style:style style:name="co24" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="3.5cm"/>
   </style:style>
-  <style:style style:name="co26" style:family="table-column">
+  <style:style style:name="co25" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="3.51cm"/>
   </style:style>
-  <style:style style:name="co27" style:family="table-column">
+  <style:style style:name="co26" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="3.63cm"/>
   </style:style>
-  <style:style style:name="co28" style:family="table-column">
+  <style:style style:name="co27" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="3.73cm"/>
+  </style:style>
+  <style:style style:name="co28" style:family="table-column">
+   <style:table-column-properties fo:break-before="auto" style:column-width="3.77cm"/>
   </style:style>
   <style:style style:name="co29" style:family="table-column">
    <style:table-column-properties fo:break-before="auto" style:column-width="3.99cm"/>
@@ -199,19 +199,19 @@
  <office:body>
   <office:spreadsheet>
    <table:table table:name="Project" table:style-name="ta1">
-    <table:table-column table:style-name="co21" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co20" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co2" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co18" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co13" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co17" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co12" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co4" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co26" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co27" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co25" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co26" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co24" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co4" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
@@ -223,8 +223,8 @@
     <table:table-column table:style-name="co7" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co23" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co28" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co22" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co27" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co37" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
@@ -234,7 +234,7 @@
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co11" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co22" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co21" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co6" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
@@ -244,12 +244,12 @@
     <table:table-column table:style-name="co5" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co19" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co14" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co18" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co13" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co35" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co23" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co22" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co29" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co29" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co32" table:default-cell-style-name="Default"/>
@@ -260,8 +260,8 @@
     <table:table-column table:style-name="co5" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co5" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co5" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co20" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co13" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co19" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co12" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
@@ -272,30 +272,30 @@
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co4" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co18" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co17" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co22" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co23" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co24" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co7" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co23" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co28" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co29" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co29" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co10" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co15" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co4" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co12" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co12" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co17" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co14" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co14" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co16" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co15" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co14" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co7" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co33" table:default-cell-style-name="Default"/>
@@ -314,25 +314,25 @@
     <table:table-column table:style-name="co7" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co31" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co7" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co28" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co18" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co23" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co16" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co27" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co17" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co22" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co6" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co16" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co16" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co12" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co15" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co15" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co14" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co7" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co6" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co5" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co15" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co14" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co4" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co1" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co3" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co19" table:default-cell-style-name="Default"/>
-    <table:table-column table:style-name="co12" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co18" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co14" table:default-cell-style-name="Default"/>
     <table:table-row table:style-name="ro1">
      <table:table-cell table:style-name="cename"/>
      <table:table-cell table:style-name="ceio"/>
@@ -1397,8 +1397,8 @@
      </table:table-cell>
      <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
      <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
-     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
-      <text:p>curves become linear</text:p>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>square, linear, curves (as linear segments)</text:p>
      </table:table-cell>
      <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
       <text:p>VOLENV2, MASTERVOLENV2 (not Pre-FX)</text:p>
@@ -1412,15 +1412,17 @@
      <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
       <text:p>AUXVOLENV</text:p>
      </table:table-cell>
-     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
-     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
-      <text:p>PARMENV (no automation items)</text:p>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>AUXPANENV</text:p>
      </table:table-cell>
-     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
-      <text:p>PARMENV (no automation items)</text:p>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>PARMENV</text:p>
      </table:table-cell>
-     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
-      <text:p>PARMENV (no automation items)</text:p>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>PARMENV</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>PARMENV</text:p>
      </table:table-cell>
      <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
      <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
@@ -1470,7 +1472,7 @@
      </table:table-cell>
      <table:table-cell table:style-name="cer"/>
      <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
-     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo"/>
      <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
       <text:p>MIDI</text:p>
      </table:table-cell>
@@ -1501,7 +1503,7 @@
       <text:p>from the audio file</text:p>
      </table:table-cell>
      <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
-      <text:p>PLAYRATE (no stretch markers)</text:p>
+      <text:p>PLAYRATE, SM (no slopes)</text:p>
      </table:table-cell>
      <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
       <text:p>raw, stretch, repitch</text:p>
@@ -1517,12 +1519,12 @@
      </table:table-cell>
      <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
      <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
-     <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo"/>
      <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
       <text:p>only the audio of MP4 / QuickTime</text:p>
      </table:table-cell>
      <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
-      <text:p>PLAYRATE (only the audio)</text:p>
+      <text:p>PLAYRATE, SM (only the audio)</text:p>
      </table:table-cell>
     </table:table-row>
     <table:table-row table:style-name="ro2">
@@ -1630,7 +1632,7 @@
      <table:covered-table-cell table:style-name="cesep"/>
      <table:covered-table-cell table:style-name="ceo"/>
      <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
-      <text:p>hold, linear</text:p>
+      <text:p>square, linear</text:p>
      </table:table-cell>
      <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
       <text:p>VOLENV2, MASTERVOLENV2</text:p>
@@ -1640,13 +1642,9 @@
      </table:table-cell>
      <table:covered-table-cell table:style-name="ceo"/>
      <table:covered-table-cell table:style-name="ceg"/>
-     <table:covered-table-cell table:style-name="cer"/>
-     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
-      <text:p>PARMENV</text:p>
-     </table:table-cell>
-     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
-      <text:p>PARMENV</text:p>
-     </table:table-cell>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceg"/>
      <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
       <text:p>the value range is not available</text:p>
      </table:table-cell>
@@ -1686,14 +1684,14 @@
       <text:p>only pressure (as polyphonic aftertouch)</text:p>
      </table:table-cell>
      <table:covered-table-cell table:style-name="cesep"/>
-     <table:covered-table-cell table:style-name="ceo"/>
+     <table:table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="ceg"/>
-     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
-      <text:p>only where there is a MIDI item</text:p>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>MIDI, in additional items</text:p>
      </table:table-cell>
      <table:covered-table-cell table:style-name="cesep"/>
      <table:covered-table-cell table:style-name="ceo"/>
@@ -1704,8 +1702,8 @@
      <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
       <text:p>not needed, from the audio file</text:p>
      </table:table-cell>
-     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
-      <text:p>PLAYRATE (only 2 warp points)</text:p>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>PLAYRATE, SM</text:p>
      </table:table-cell>
      <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
       <text:p>only repitch</text:p>
@@ -1717,12 +1715,12 @@
      <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="cer"/>
      <table:covered-table-cell table:style-name="cesep"/>
-     <table:covered-table-cell table:style-name="ceo"/>
+     <table:table-cell table:style-name="ceg"/>
      <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
       <text:p>VIDEO</text:p>
      </table:table-cell>
-     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
-      <text:p>PLAYRATE (only 2 warp points)</text:p>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
+      <text:p>PLAYRATE, SM</text:p>
      </table:table-cell>
     </table:table-row>
    </table:table>

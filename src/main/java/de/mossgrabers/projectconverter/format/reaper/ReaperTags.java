@@ -60,6 +60,12 @@ public class ReaperTags
     protected static final String    ENVELOPE_POOLED_INSTANCE   = "POOLEDENVINST";
     protected static final String    ENVELOPE_VOLUME_TYPE       = "VOLTYPE";
 
+    protected static final String    CHUNK_POOLED_ENVELOPE      = "POOLEDENV";
+    protected static final String    POOLED_ENVELOPE_ID         = "ID";
+    protected static final String    POOLED_ENVELOPE_LENGTH     = "SRCLEN";
+    protected static final String    POOLED_ENVELOPE_LFO        = "LFO";
+    protected static final String    POOLED_ENVELOPE_POINT      = "PPT";
+
     protected static final String    CHUNK_ITEM                 = "ITEM";
     protected static final String    ITEM_NAME                  = "NAME";
     protected static final String    ITEM_MUTE                  = "MUTE";

@@ -90,6 +90,7 @@ import de.mossgrabers.projectconverter.core.DawProjectContainer;
 import de.mossgrabers.projectconverter.core.IDestinationFormat;
 import de.mossgrabers.projectconverter.core.IMediaFiles;
 import de.mossgrabers.projectconverter.core.TempoChange;
+import de.mossgrabers.projectconverter.core.TempoConverter;
 import de.mossgrabers.projectconverter.core.TempoMap;
 import de.mossgrabers.projectconverter.core.TimeUtils;
 import de.mossgrabers.projectconverter.format.Conversions;
@@ -135,6 +136,10 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
     private static final Set<String>           VOLUME_ENVELOPES                  = Set.of (ReaperTags.MASTER_VOLUME_ENVELOPE, ReaperTags.TRACK_VOLUME_ENVELOPE, ReaperTags.TRACK_AUX_ENVELOPE);
     /** Ignore rests of a loop which are caused by rounding errors. */
     private static final double                MINIMUM_ITEM_LENGTH               = 0.0001;
+    /**
+     * The length of an item which only contains MIDI envelopes after the last change in seconds.
+     */
+    private static final double                MIDI_ENVELOPE_ITEM_TAIL           = 0.1;
     /** The maximum distance of a tempo and a signature change to be at the same position. */
     private static final double                SAME_TIME_TOLERANCE               = 0.000001;
     /** Ignore notes at the borders of a range which are only visible due to rounding errors. */
@@ -1466,13 +1471,16 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         addNode (envelopeChunk, ReaperTags.ENVELOPE_ACTIVE, "1", "-1");
         addNode (envelopeChunk, ReaperTags.ENVELOPE_VISIBLE, "1", "1", "1");
         // 1 = fader scaling, like in all other volume envelopes
-        if (points.target.expression == ExpressionType.GAIN)
+        final boolean isVolume = points.target.expression == ExpressionType.GAIN;
+        if (isVolume)
             addNode (envelopeChunk, ReaperTags.ENVELOPE_VOLUME_TYPE, "1");
 
         final boolean isBeats = TimeUtils.updateIsBeats (points, itemRange.contentIsBeats);
         double previousTime = 0;
         RealPoint previous = null;
-        for (final Point point: points.points)
+        // The position of the start of the content
+        final double startInBeats = TempoConverter.secondsToBeats (itemRange.start, tempoMap.getTempoChanges ()) - itemRange.contentOffset;
+        for (final Point point: addTempoChangePoints (points.points, isBeats && itemRange.contentIsBeats, startInBeats, isVolume, tempoMap))
         {
             final RealPoint realPoint = (RealPoint) point;
             final double position = tempoMap.convertLength (itemRange.start, realPoint.time.doubleValue (), isBeats, itemRange.contentIsBeats) - itemRange.contentOffset;
@@ -1480,9 +1488,9 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
             // Cut the envelope at the start and the end of the item
             if (previous != null && previousTime < 0 && time > 0)
-                addTakeEnvelopePoint (envelopeChunk, 0, valueConverter.applyAsDouble (interpolate (previous, realPoint, previousTime, time, 0)), previous.interpolation);
+                addTakeEnvelopePoint (envelopeChunk, 0, valueConverter.applyAsDouble (interpolate (previous, realPoint, previousTime, time, 0, isVolume)), previous.interpolation);
             if (previous != null && previousTime < itemRange.length && time > itemRange.length)
-                addTakeEnvelopePoint (envelopeChunk, itemRange.length * playRate, valueConverter.applyAsDouble (interpolate (previous, realPoint, previousTime, time, itemRange.length)), realPoint.interpolation);
+                addTakeEnvelopePoint (envelopeChunk, itemRange.length * playRate, valueConverter.applyAsDouble (interpolate (previous, realPoint, previousTime, time, itemRange.length, isVolume)), realPoint.interpolation);
             if (time >= 0 && time <= itemRange.length)
                 addTakeEnvelopePoint (envelopeChunk, time * playRate, valueConverter.applyAsDouble (realPoint.value.doubleValue ()), realPoint.interpolation);
 
@@ -1492,18 +1500,58 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
     }
 
 
+    /**
+     * The positions of envelopes are converted from beats to seconds. Add points where the tempo
+     * changes, otherwise the values between 2 points would differ.
+     *
+     * @param points The points of the envelope
+     * @param isBeats True if the positions are in beats otherwise seconds
+     * @param startInBeats The position of the envelope in beats
+     * @param isVolume True if the values are volumes
+     * @param tempoMap The tempo map
+     * @return The points including the additional ones
+     */
+    private static List<Point> addTempoChangePoints (final List<Point> points, final boolean isBeats, final double startInBeats, final boolean isVolume, final TempoMap tempoMap)
+    {
+        final List<TempoChange> tempoChanges = tempoMap.getTempoChanges ();
+        if (!isBeats || tempoChanges.size () < 2)
+            return points;
+
+        final List<Point> result = new ArrayList<> ();
+        for (int i = 0; i < points.size (); i++)
+        {
+            result.add (points.get (i));
+            if (i + 1 == points.size () || !(points.get (i) instanceof final RealPoint point) || !(points.get (i + 1) instanceof final RealPoint next) || point.interpolation != Interpolation.LINEAR || point.time == null || next.time == null || point.value == null || next.value == null || point.value.equals (next.value))
+                continue;
+
+            final double start = point.time.doubleValue ();
+            final double length = next.time.doubleValue () - start;
+            for (final Double position: TempoConverter.getTempoChangePositions (tempoMap.toSeconds (startInBeats + start, true), tempoMap.toSeconds (startInBeats + start + length, true), tempoChanges))
+            {
+                final double time = TempoConverter.secondsToBeats (position.doubleValue (), tempoChanges) - startInBeats;
+                final RealPoint tempoChangePoint = new RealPoint ();
+                tempoChangePoint.time = Double.valueOf (time);
+                tempoChangePoint.value = Double.valueOf (Conversions.interpolate (point.value.doubleValue (), next.value.doubleValue (), (time - start) / length, isVolume));
+                tempoChangePoint.interpolation = Interpolation.LINEAR;
+                result.add (tempoChangePoint);
+            }
+        }
+        return result;
+    }
+
+
     private static void addTakeEnvelopePoint (final Chunk envelopeChunk, final double time, final double value, final Interpolation interpolation)
     {
         addNode (envelopeChunk, ReaperTags.ENVELOPE_POINT, Double.toString (time), Double.toString (value), interpolation == Interpolation.LINEAR ? "0" : "1");
     }
 
 
-    private static double interpolate (final RealPoint point, final RealPoint next, final double time, final double nextTime, final double position)
+    private static double interpolate (final RealPoint point, final RealPoint next, final double time, final double nextTime, final double position, final boolean isVolume)
     {
         final double value = point.value.doubleValue ();
         if (point.interpolation != Interpolation.LINEAR)
             return value;
-        return value + (position - time) / (nextTime - time) * (next.value.doubleValue () - value);
+        return Conversions.interpolate (value, next.value.doubleValue (), (position - time) / (nextTime - time), isVolume);
     }
 
 
@@ -1624,7 +1672,15 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         switch (content)
         {
             case final MediaFile media -> this.convertMedia (itemChunk, parameters, media, 1);
-            case final Warps warps -> this.convertWarps (itemChunk, parameters, warps, itemRange.contentIsBeats, itemRange.start, itemRange.length);
+            case final Warps warps -> {
+                if (warps.content instanceof final MediaFile media && isStretched (warps.events))
+                {
+                    this.convertMedia (itemChunk, parameters, media, 1);
+                    addStretchMarkers (itemChunk, warps, itemRange, parameters.tempoMap);
+                }
+                else
+                    this.convertWarps (itemChunk, parameters, warps, itemRange.contentIsBeats, itemRange.start, itemRange.length);
+            }
             default -> {
                 // Report unsupported content only once and not for each pass of a loop
                 if (!isFirst)
@@ -1835,7 +1891,112 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
             return offset * contentLength / warpEnd.time;
         }
 
+        if (media instanceof final Warps warps && isStretched (warps.events))
+            return getSourcePosition (warps, itemRange, tempoMap, itemRange.contentOffset);
+
         return tempoMap.convertLength (itemRange.start, itemRange.contentOffset, itemRange.contentIsBeats, false);
+    }
+
+
+    /**
+     * Check if the speed of the media changes, which is converted to stretch markers. Simple warps
+     * are converted to a play rate instead.
+     *
+     * @param events The warp events
+     * @return True if there are several warps which can be converted
+     */
+    private static boolean isStretched (final List<Warp> events)
+    {
+        if (events.size () < 2 || isSimpleWarp (events))
+            return false;
+        for (int i = 1; i < events.size (); i++)
+            if (events.get (i).time <= events.get (i - 1).time || events.get (i).contentTime <= events.get (i - 1).contentTime)
+                return false;
+        return true;
+    }
+
+
+    /**
+     * Get the position in the media file which is played at a position of the clip content. The first
+     * and last segment are extended if the position is outside of the warp events.
+     *
+     * @param warps The warps, must have at least 2 events
+     * @param itemRange The range of the item
+     * @param tempoMap The tempo map
+     * @param position The position in the content in the time unit of the content
+     * @return The position in the media file in seconds
+     */
+    private static double getSourcePosition (final Warps warps, final ItemRange itemRange, final TempoMap tempoMap, final double position)
+    {
+        final boolean warpsTimeIsBeats = TimeUtils.updateIsBeats (warps, itemRange.contentIsBeats);
+        final boolean contentTimeIsBeats = TimeUtils.updateWarpsTimeIsBeats (warps, warpsTimeIsBeats);
+        final double warpPosition = tempoMap.convertLength (itemRange.start, position, itemRange.contentIsBeats, warpsTimeIsBeats);
+
+        int index = 1;
+        while (index < warps.events.size () - 1 && warps.events.get (index).time < warpPosition)
+            index++;
+        final Warp segmentStart = warps.events.get (index - 1);
+        final Warp segmentEnd = warps.events.get (index);
+        final double factor = (warpPosition - segmentStart.time) / (segmentEnd.time - segmentStart.time);
+        final double contentTime = segmentStart.contentTime + factor * (segmentEnd.contentTime - segmentStart.contentTime);
+        return tempoMap.convertLength (itemRange.start, contentTime, contentTimeIsBeats, false);
+    }
+
+
+    /**
+     * Convert the warps in the visible part of a clip to stretch markers. There is always one at the
+     * start and one at the end of the item. The play rate of the item must be 1 since it changes the
+     * positions of the markers.
+     *
+     * @param itemChunk The item chunk
+     * @param warps The warps
+     * @param itemRange The range of the item
+     * @param tempoMap The tempo map
+     */
+    private static void addStretchMarkers (final Chunk itemChunk, final Warps warps, final ItemRange itemRange, final TempoMap tempoMap)
+    {
+        final boolean warpsTimeIsBeats = TimeUtils.updateIsBeats (warps, itemRange.contentIsBeats);
+
+        // The positions of the markers in the item (seconds) and in the clip content
+        final NavigableMap<Double, Double> positions = new TreeMap<> ();
+        for (final Warp warp: warps.events)
+        {
+            final double position = tempoMap.convertLength (itemRange.start, warp.time, warpsTimeIsBeats, itemRange.contentIsBeats);
+            final double time = tempoMap.convertLength (itemRange.start, position - itemRange.contentOffset, itemRange.contentIsBeats, false);
+            positions.put (Double.valueOf (time), Double.valueOf (position));
+        }
+        // The speed of the media also changes with the tempo
+        if (warpsTimeIsBeats)
+            for (final TempoChange tempoChange: tempoMap.getTempoChanges ())
+            {
+                final double time = tempoChange.getTime () - itemRange.start;
+                if (time > 0 && time < itemRange.length)
+                    positions.put (Double.valueOf (time), Double.valueOf (itemRange.contentOffset + tempoMap.convertLength (itemRange.start, time, false, itemRange.contentIsBeats)));
+            }
+
+        final List<String> parameters = new ArrayList<> ();
+        addStretchMarker (parameters, 0, getSourcePosition (warps, itemRange, tempoMap, itemRange.contentOffset));
+        for (final Map.Entry<Double, Double> entry: positions.entrySet ())
+        {
+            final double time = entry.getKey ().doubleValue ();
+            if (time > MINIMUM_ITEM_LENGTH && time < itemRange.length - MINIMUM_ITEM_LENGTH)
+                addStretchMarker (parameters, time, getSourcePosition (warps, itemRange, tempoMap, entry.getValue ().doubleValue ()));
+        }
+        addStretchMarker (parameters, itemRange.length, getSourcePosition (warps, itemRange, tempoMap, itemRange.contentOffset + itemRange.contentDuration));
+        addNode (itemChunk, ReaperTags.ITEM_STRETCH_MARKERS, parameters.toArray (new String [parameters.size ()]));
+    }
+
+
+    private static void addStretchMarker (final List<String> parameters, final double position, final double sourcePosition)
+    {
+        // The markers are separated by a plus sign
+        if (!parameters.isEmpty ())
+            parameters.add ("+");
+        parameters.add (String.format (Locale.US, "%.9f", Double.valueOf (position)));
+        parameters.add (String.format (Locale.US, "%.9f", Double.valueOf (sourcePosition)));
+        // No slope
+        parameters.add ("0");
+        parameters.add ("1");
     }
 
 
@@ -1865,11 +2026,13 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         // correct
         final Warp warp2 = events.get (1);
         double duration = parameters.tempoMap.convertLength (start, warp2.time, sourceIsBeats, false);
-        if (sourceIsBeats && length > 0 && !parameters.tempoMap.isConstant (start, start + length))
+        if (sourceIsBeats && length > 0)
         {
-            // The item can only have one play rate, therefore use the average tempo of the item
+            // The item can only have one play rate, therefore use the average tempo of the item.
+            // Tempo changes after the end of the item must have no effect
             duration = warp2.time * length / parameters.tempoMap.convertLength (start, length, false, true);
-            this.notifier.logError ("IDS_NOTIFY_WARP_WITH_TEMPO_CHANGE", Double.toString (Math.round (start * 1000.0) / 1000.0));
+            if (!parameters.tempoMap.isConstant (start, start + length))
+                this.notifier.logError ("IDS_NOTIFY_WARP_WITH_TEMPO_CHANGE", Double.toString (Math.round (start * 1000.0) / 1000.0));
         }
         final double contentTime = parameters.tempoMap.convertLength (start, warp2.contentTime, contentTimeIsBeats, false);
         return contentTime / duration;
@@ -2281,7 +2444,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         for (final Timeline timeline: project.arrangement.lanes.lanes)
             this.convertTimeline (rootChunk, masterTrack, parameters, arrangementIsBeats, timeline);
 
-        this.logLostMidiEnvelopes (parameters);
+        this.createMidiEnvelopeItems (parameters);
         createTempoSignatureEnvelope (rootChunk, parameters);
     }
 
@@ -2309,28 +2472,81 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
 
     /**
-     * MIDI data can only be stored in items in Reaper. Log all MIDI envelopes of tracks which have
-     * points outside of them.
+     * MIDI data can only be stored in items in Reaper. Create additional items where a MIDI envelope
+     * of a track changes but where there is no MIDI item.
      *
      * @param parameters The parameters
      */
-    private void logLostMidiEnvelopes (final Parameters parameters)
+    private void createMidiEnvelopeItems (final Parameters parameters)
     {
-        for (final Map.Entry<Track, Chunk> entry: parameters.chunkMapping.entrySet ())
+        for (final Map.Entry<Chunk, List<Automation>> entry: parameters.midiEnvelopes.entrySet ())
         {
-            final List<ItemRange> items = parameters.midiItems.getOrDefault (entry.getValue (), Collections.emptyList ());
-            int lostPoints = 0;
-            for (final Automation automation: parameters.midiEnvelopes.getOrDefault (entry.getValue (), Collections.emptyList ()))
-                for (final Point point: automation.points.points)
-                    if (point.time != null)
-                    {
-                        final double position = parameters.tempoMap.toSeconds (point.time.doubleValue (), automation.isBeats);
-                        if (items.stream ().noneMatch (item -> position >= item.start - FADE_TOLERANCE && position <= item.start + item.length + FADE_TOLERANCE))
-                            lostPoints++;
-                    }
-            if (lostPoints > 0)
-                this.notifier.logError ("IDS_NOTIFY_MIDI_ENVELOPE_OUTSIDE_OF_ITEMS", getTrackLabel (entry.getKey (), parameters), Integer.toString (lostPoints));
+            final Chunk trackChunk = entry.getKey ();
+            final List<ItemRange> items = new ArrayList<> (parameters.midiItems.getOrDefault (trackChunk, Collections.emptyList ()));
+            items.sort (Comparator.comparingDouble (ItemRange::start));
+
+            // Check all gaps between the items including the ones at the start and at the end
+            double gapStart = 0;
+            for (int i = 0; i <= items.size (); i++)
+            {
+                final double gapEnd = i == items.size () ? Double.POSITIVE_INFINITY : items.get (i).start;
+                if (gapEnd - gapStart > MINIMUM_ITEM_LENGTH)
+                    this.createMidiEnvelopeItem (trackChunk, entry.getValue (), gapStart, gapEnd, parameters);
+                if (i < items.size ())
+                    gapStart = Math.max (gapStart, items.get (i).start + items.get (i).length);
+            }
         }
+    }
+
+
+    /**
+     * Create an item in a gap between MIDI items if at least one MIDI envelope changes in it.
+     *
+     * @param trackChunk The track chunk
+     * @param envelopes All MIDI envelopes of the track
+     * @param gapStart The start of the gap in seconds
+     * @param gapEnd The end of the gap in seconds, infinite if it is behind the last item
+     * @param parameters The parameters
+     */
+    private void createMidiEnvelopeItem (final Chunk trackChunk, final List<Automation> envelopes, final double gapStart, final double gapEnd, final Parameters parameters)
+    {
+        double start = Double.POSITIVE_INFINITY;
+        double end = Double.NEGATIVE_INFINITY;
+        for (final Automation envelope: envelopes)
+        {
+            final List<MidiPoint> midiPoints = new ArrayList<> ();
+            for (final Point point: envelope.points.points)
+                if (point.time != null)
+                    addMidiPoint (midiPoints, point, envelope.points, Math.max (0, parameters.tempoMap.toSeconds (point.time.doubleValue (), envelope.isBeats)));
+
+            MidiPoint previous = null;
+            for (final MidiPoint point: midiPoints)
+            {
+                final double time = point.position;
+                // The first value is not a change, a following item sets it as well
+                final boolean isChange = previous == null ? Double.isInfinite (gapEnd) : previous.value != point.value;
+                if (isChange && time >= gapStart && time < gapEnd - MINIMUM_ITEM_LENGTH)
+                {
+                    start = Math.min (start, time);
+                    end = Math.max (end, time);
+                }
+
+                // Is there a ramp in the gap which starts or ends outside of it?
+                if (previous != null && previous.isLinear && isChange && previous.position < gapEnd && time > gapStart)
+                {
+                    start = Math.min (start, Math.max (previous.position, gapStart));
+                    end = Math.max (end, Math.min (time, gapEnd));
+                }
+                previous = point;
+            }
+        }
+        if (start > end)
+            return;
+
+        // The last change must be inside of the item
+        final double length = Math.min (end + MIDI_ENVELOPE_ITEM_TAIL, gapEnd) - start;
+        final Chunk itemChunk = createClipChunk (trackChunk, "MIDI Envelopes", start, length, 0, 0, 0, false);
+        this.convertMIDI (trackChunk, itemChunk, parameters, new Clip (), Collections.emptyList (), new ItemRange (start, length, 0, length, false), false);
     }
 
 
@@ -2641,28 +2857,30 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         // Track Sends Parameter
         if (channel.sends != null)
             for (final Send send: channel.sends)
-                if (send.volume == envelope.target.parameter)
+            {
+                final boolean isVolume = send.volume == envelope.target.parameter;
+                if (!isVolume && (send.pan == null || send.pan != envelope.target.parameter))
+                    continue;
+
+                final SendReceive sendReceive = parameters.sendMapping.get (send);
+                if (sendReceive != null)
                 {
-                    final SendReceive sendReceive = parameters.sendMapping.get (send);
-                    if (sendReceive != null)
-                    {
-                        final Chunk envelopeChunk = createEnvelope (sendReceive.trackChunk, ReaperTags.TRACK_AUX_ENVELOPE, envelope, DoubleUnaryOperator.identity (), sourceIsBeats, parameters);
+                    final String envelopeName = isVolume ? ReaperTags.TRACK_AUX_ENVELOPE : ReaperTags.TRACK_AUX_PAN_ENVELOPE;
+                    final DoubleUnaryOperator valueConverter = isVolume ? DoubleUnaryOperator.identity () : Conversions::normalizedToPanEnvelope;
+                    final Chunk envelopeChunk = createEnvelope (sendReceive.trackChunk, envelopeName, envelope, valueConverter, sourceIsBeats, parameters);
 
-                        // The envelope must be directly after the receive to which it belongs
-                        final List<Node> nodes = sendReceive.trackChunk.getChildNodes ();
-                        nodes.remove (envelopeChunk);
-                        nodes.add (nodes.indexOf (sendReceive.receiveNode) + 1, envelopeChunk);
+                    // The envelopes must be directly after the receive to which they belong
+                    final List<Node> nodes = sendReceive.trackChunk.getChildNodes ();
+                    nodes.remove (envelopeChunk);
+                    nodes.add (nodes.indexOf (sendReceive.receiveNode) + 1, envelopeChunk);
 
+                    if (isVolume)
                         resetTrim (envelopeChunk, Optional.of (sendReceive.receiveNode), 2, "1.0");
-                    }
-                    return;
+                    else
+                        resetTrim (envelopeChunk, Optional.of (sendReceive.receiveNode), 3, "0.0");
                 }
-                else if (send.pan != null && send.pan == envelope.target.parameter)
-                {
-                    // TODO add panorama envelope
-                    this.notifier.logError ("IDS_NOTIFY_SEND_PANORAMA_NOT_CONVERTED", getTrackLabel (track, parameters));
-                    return;
-                }
+                return;
+            }
 
         // Note: The tempo and signature automation was already handled in createTempoMap
         if (isTempoAutomation (envelope, parameters))
@@ -2725,7 +2943,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         setNode (chunk, ReaperTags.FXCHAIN_PARAMETER_ENVELOPE, identifier, "0", "1", "0.5");
         addNode (chunk, ReaperTags.ENVELOPE_ACTIVE, "1", "-1");
         addNode (chunk, ReaperTags.ENVELOPE_VISIBLE, "1", "1", "1");
-        for (final Point point: envelope.points)
+        for (final Point point: addTempoChangePoints (envelope.points, sourceIsBeats, 0, false, parameters.tempoMap))
         {
             final RealPoint realPoint = (RealPoint) point;
             final double position = parameters.tempoMap.toSeconds (realPoint.time.doubleValue (), sourceIsBeats);
@@ -2757,7 +2975,8 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
         final boolean isBeats = TimeUtils.updateIsBeats (trackEnvelope, sourceIsBeats);
 
-        for (final Point point: trackEnvelope.points)
+        final boolean isVolume = VOLUME_ENVELOPES.contains (envelopeName);
+        for (final Point point: addTempoChangePoints (trackEnvelope.points, isBeats, 0, isVolume, parameters.tempoMap))
         {
             if (point.time == null)
                 continue;

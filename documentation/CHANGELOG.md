@@ -54,6 +54,7 @@
   * Fixed: DAWproject to Reaper: Comments of clips were lost if the clip did not contain other clips.
 * MIDI items
   * New: DAWproject to Reaper: Continuous controllers, pitch bend, aftertouch and program changes are converted. The pressure of notes is converted to polyphonic aftertouch.
+  * New: DAWproject to Reaper: MIDI envelopes on a track are also converted where there is no MIDI item. Additional items are created for them.
   * New: Reaper to DAWproject: The volume and pitch of MIDI items is applied to the velocity and key of the notes.
   * Fixed: Reaper to DAWproject: The values of continuous controllers, pitch bend, aftertouch and program changes had a wrong range.
   * Fixed: DAWproject to Reaper: MIDI clips with a play start were empty or missed notes (#26).
@@ -65,6 +66,7 @@
   * Fixed: DAWproject to Reaper: Note positions and velocities could be slightly too low. Notes without a velocity were silent.
 * Audio and video items
   * New: The volume, panorama and pitch of audio items is converted.
+  * New: Stretch markers are converted in both directions. DAWproject to Reaper: Audio clips with more than 2 warp points were played with their original speed.
   * New: The volume, panorama and pitch envelopes of the takes of audio items are converted.
   * New: Reaper to DAWproject: The mute envelope of the takes of audio items is converted to volume changes.
   * New: Added support for MP3, OGG and FLAC.
@@ -77,9 +79,13 @@
   * Fixed: DAWproject to Reaper: The loop of audio clips was ignored if it was not set on a parent clip.
   * Fixed: Reaper to Reaper: The conversion stopped if an audio file was missing.
   * Fixed: DAWproject to Reaper: The play rate of stretched audio clips considers tempo changes.
+  * Fixed: DAWproject to Reaper: The play rate of stretched audio clips was wrong if the tempo changes after the end of the clip but before the end of its audio file.
   * Fixed: DAWproject to Reaper: Stretched clips with an offset started at the wrong position.
   * Fixed: Reaper to DAWproject: An audio file with an unknown format does not stop the conversion anymore.
 * Automation
+  * New: Reaper to DAWproject: Automation items of track, send and plug-in envelopes are converted to normal automation points. Those which use the built-in LFO are listed in the log.
+  * New: The panorama automation of sends is converted.
+  * New: Reaper to DAWproject: Curved envelopes (slow start/end, fast start, fast end and Bezier) are converted to several linear segments which follow the curve.
   * Fixed: Automation in nested lanes of a DAWproject was ignored.
   * Fixed: Panorama automation had a wrong range and left/right were swapped.
   * Fixed: Mute automation was inverted.
@@ -89,6 +95,7 @@
   * Fixed: DAWproject to Reaper: The volume between 2 automation points differed from the source.
   * Fixed: Automated volume, panorama and mute of tracks and sends were wrong if the fader, knob or mute button was not in its neutral position.
   * Fixed: Reaper to DAWproject: The positions of automation points (incl. tempo and time signature) were wrong in Bitwig in projects with tempo changes.
+  * Fixed: The values between 2 automation points were wrong if the tempo changes between them.
   * Fixed: Reaper to DAWproject: Inactive track envelopes are no longer converted.
   * Fixed: Reaper to DAWproject: Jumps in the mute automation could be wrong in Bitwig.
   * Fixed: Reaper to DAWproject: Automation ramps which end in a hold point were not recognized by Bitwig.

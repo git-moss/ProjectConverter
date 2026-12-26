@@ -4,6 +4,7 @@
 
 package de.mossgrabers.projectconverter.core;
 
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -14,6 +15,12 @@ import java.util.List;
  */
 public class TempoConverter
 {
+    /** The number of parts into which a linear tempo change is split. */
+    private static final int    TEMPO_RAMP_STEPS = 8;
+    /** Positions which are closer are considered to be identical. */
+    private static final double SAME_POSITION    = 0.0001;
+
+
     /**
      * Constructor. Private due to helper class.
      */
@@ -221,6 +228,37 @@ public class TempoConverter
         // Calculate the range after the last tempo change event, if necessary
         seconds += (beats - previousBeats) / (previous.getTempo () / 60.0);
         return seconds;
+    }
+
+
+    /**
+     * Get the positions at which the relation of seconds and beats changes. A line between 2 points
+     * is only a line in the other time unit if there is no such position between them. Since the
+     * relation changes permanently in a linear tempo change, there are several positions in it.
+     *
+     * @param start The start of the range in seconds
+     * @param end The end of the range in seconds
+     * @param tempoMap The tempo map
+     * @return The positions in seconds which are inside of the range, sorted
+     */
+    public static List<Double> getTempoChangePositions (final double start, final double end, final List<TempoChange> tempoMap)
+    {
+        final List<Double> positions = new ArrayList<> ();
+        for (int i = 0; i < tempoMap.size (); i++)
+        {
+            final TempoChange change = tempoMap.get (i);
+            final TempoChange next = i + 1 < tempoMap.size () ? tempoMap.get (i + 1) : null;
+            final boolean isRamp = change.isLinear () && next != null && next.getTempo () != change.getTempo () && next.getTime () - change.getTime () > SAME_POSITION;
+            final int steps = isRamp ? TEMPO_RAMP_STEPS : 1;
+            for (int step = 0; step < steps; step++)
+            {
+                final double position = change.getTime () + (next == null ? 0 : (next.getTime () - change.getTime ()) * step / steps);
+                final boolean isNew = positions.isEmpty () || position > positions.get (positions.size () - 1).doubleValue () + SAME_POSITION;
+                if (isNew && position > start + SAME_POSITION && position < end - SAME_POSITION)
+                    positions.add (Double.valueOf (position));
+            }
+        }
+        return positions;
     }
 
 
