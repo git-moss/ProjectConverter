@@ -19,9 +19,6 @@
 * Fixed: Reaper to DAWproject: The time unit of markers was missing and their positions were wrong in Bitwig in projects with tempo changes.
 * Fixed: Reaper to DAWproject: Some markers were missing.
 * Fixed: DAWproject to Reaper: Markers without a name lost their color or were converted to regions.
-* New: The color of scenes is converted when creating an arrangement from the Clip Launcher Data.
-* Fixed: Scenes which contain only one clip slot without lanes were lost when creating an arrangement from the Clip Launcher Data.
-* Fixed: Scenes in which no clip has a duration were lost when creating an arrangement from the Clip Launcher Data.
 * Tempo and time signature
   * New: DAWproject to Reaper: Tempo and time signature automation is converted, all positions consider tempo changes.
   * Fixed: DAWproject to Reaper: Markers, tempo and time signature automation were lost if the arrangement has no lanes.
@@ -52,6 +49,9 @@
   * New: DAWproject to Reaper: Linked clips are converted.
   * New: DAWproject to Reaper: The number of clips which are exported without any content (e.g. by Cubase) is logged.
   * New: Reaper to DAWproject: The active take of an item is converted instead of the first one.
+  * New: The color of scenes is converted when creating an arrangement from the Clip Launcher Data.
+  * Fixed: Scenes which contain only one clip slot without lanes were lost when creating an arrangement from the Clip Launcher Data.
+  * Fixed: Scenes in which no clip has a duration were lost when creating an arrangement from the Clip Launcher Data.
   * Fixed: DAWproject to Reaper: The play stop of a clip was ignored if the clip is longer.
   * Fixed: DAWproject to Reaper: All clips of a track without a mixer channel were lost.
   * Fixed: Time units set on lanes and warps of a DAWproject were ignored.
@@ -115,6 +115,10 @@
 * Plug-ins
   * New: VST 2 and VST 3 parameter automation is converted in both directions (thanks to Stefan Buhrmester).
   * New: Reaper to DAWproject: CLAP parameter automation is converted.
+  * New: DAWproject to Reaper: Built-in equalizers, compressors, noise gates and limiters are converted to ReaEQ, ReaComp, ReaGate and ReaLimit.
+  * New: Added an option to the DAWproject destination to convert ReaEQ, ReaComp, ReaGate and ReaLimit to built-in devices.
+  * Fixed: The state of VST 2 plug-ins which only store the values of their parameters was written with a wrong byte order to the DAWproject and could not be read correctly from DAWprojects of other applications.
+  * Fixed: DAWproject to Reaper: The size of the state was wrong for VST 2 plug-ins which only store the values of their parameters.
   * Fixed: The state of CLAP plug-ins was not converted correctly. Bitwig could not find the plug-ins of converted Reaper projects.
   * Fixed: Reaper to DAWproject: VST 2 plug-ins of projects from older Reaper versions were missing.
   * Fixed: DAWproject to Reaper: The names of VST 2 presets contained additional characters.

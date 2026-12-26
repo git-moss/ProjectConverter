@@ -1367,7 +1367,9 @@
       <text:p>CLAP</text:p>
      </table:table-cell>
      <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
-     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>ReaEQ, ReaComp, ReaGate, ReaLimit (option of the DAWproject destination)</text:p>
+     </table:table-cell>
      <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
       <text:p>VST / CLAP chunk</text:p>
      </table:table-cell>
@@ -1621,7 +1623,9 @@
      <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="cer"/>
-     <table:covered-table-cell table:style-name="cer"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>Equalizer, Compressor, NoiseGate, Limiter (as ReaEQ, ReaComp, ReaGate, ReaLimit, without automation)</text:p>
+     </table:table-cell>
      <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="ceg"/>

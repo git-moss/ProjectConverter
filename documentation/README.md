@@ -43,6 +43,8 @@ This destination format has the option to create an arrangement from the Clip La
 
 This destination format has the option to create an arrangement from the Clip Launcher Data similar to the Reaper destination (see above). This might be helpful for DAWs which support the DAWproject format but do not have a Clip Launcher.
 
+The option *Convert ReaEQ, ReaComp, ReaGate and ReaLimit to built-in devices* replaces these plug-ins with the generic equalizer, compressor, noise gate and limiter of the DAWproject format. Enable it if the plug-ins are not available in the destination DAW. The sound is similar but not identical, settings which cannot be converted (e.g. the filters of the detector) are listed in the log. Plug-ins with automated parameters are not replaced. If the option is off, they are exported as VST 2 plug-ins with all of their settings.
+
 The Reaper source has an option to not add audio files to the DAWproject file and keep their original (relative or absolute) file paths.
 
 ## 1010music Bento
@@ -99,7 +101,7 @@ Parts of a project which cannot be converted are listed in the log.
 * Bitwig ignores the setting that the pitch of an audio clip changes with the play rate.
 * Bitwig limits the level of sends to 0dB, louder sends of a Reaper project are reduced. Since its sends have no panorama, the panorama automation of sends is ignored as well.
 * Currently, the following features of the DAWproject format are not supported:
-	* Built-in devices.
+	* Built-in devices, except the equalizer, compressor, noise gate and limiter: from DAWproject to Reaper they are converted to ReaEQ, ReaComp, ReaGate and ReaLimit without their automation. The other direction is an option of the DAWproject destination. The sound is similar but not identical. Steep low and high pass filters of Bitwig are converted to several bands. Equalizers without an active band are skipped.
 	* AU plugins.
 	* Video from Reaper to DAWproject: only the audio of MP4 and QuickTime files is exported. Video items in other formats or without audio are skipped.
 	* Disabled envelopes of plug-ins. VST export supports normalized real-valued parameters with linear or hold points. Some DAWs may not correctly import tempo automation. VST 3 export relies on Reaper resolving parameter IDs when the plug-in is available; verify the automation after opening the project, especially if a plug-in or parameter is missing.

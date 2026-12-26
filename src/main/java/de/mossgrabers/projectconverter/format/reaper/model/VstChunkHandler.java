@@ -9,6 +9,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,8 +37,10 @@ public class VstChunkHandler extends DeviceChunkHandler
     private static final byte [] VST2_CHUNK         = { 'C', 'c', 'n', 'K' };
     private static final byte [] VST2_CHUNK_OPAQUE  = { 'F', 'P', 'C', 'h' };
     private static final byte [] VST2_CHUNK_REGULAR = { 'F', 'x', 'C', 'k' };
-    private static final byte [] CONNECTIONS        = { 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0 };
     // @formatter:on
+
+    /** Only can support stereo - other info not available in preset files. */
+    private static final int     NUM_CHANNELS       = 2;
 
     private final boolean        isVST2;
     private final String         deviceID;
@@ -132,8 +135,45 @@ public class VstChunkHandler extends DeviceChunkHandler
     @Override
     public void fileToChunk (final InputStream in, final Chunk chunk) throws IOException
     {
-        final byte [] data = this.isVST2 ? this.readVST2Preset (in) : this.readVST3Preset (in);
+        this.writeChunk (this.isVST2 ? this.readVST2Preset (in) : this.readVST3Preset (in), NUM_CHANNELS, chunk);
+    }
 
+
+    /**
+     * Creates a device chunk from the state of a VST 2 plug-in without a preset file.
+     *
+     * @param pluginID The ID of the plug-in
+     * @param data The state of the plug-in
+     * @param isOpaque False if the state contains only the values of the parameters
+     * @param numInputs The number of input channels of the plug-in
+     * @param chunk The chunk to fill
+     * @throws IOException If an error occurs
+     */
+    public void stateToChunk (final int pluginID, final byte [] data, final boolean isOpaque, final int numInputs, final Chunk chunk) throws IOException
+    {
+        this.vstID = pluginID;
+        this.dataType = isOpaque ? CHUNK_OPAQUE : CHUNK_REGULAR;
+        this.programName = "";
+        this.presetName = "";
+        this.writeChunk (data, numInputs, chunk);
+    }
+
+
+    /**
+     * Read the state of a VST 2 plug-in from a preset file.
+     *
+     * @param in Where to read the preset from
+     * @return The state in the same format as it is used by Reaper
+     * @throws IOException If an error occurs
+     */
+    public byte [] readState (final InputStream in) throws IOException
+    {
+        return this.readVST2Preset (in);
+    }
+
+
+    private void writeChunk (final byte [] data, final int numInputs, final Chunk chunk) throws IOException
+    {
         final ByteArrayOutputStream out = new ByteArrayOutputStream ();
 
         StreamHelper.writeIntLittleEndian (out, this.vstID);
@@ -141,23 +181,14 @@ public class VstChunkHandler extends DeviceChunkHandler
         /** 0xFEED5EEE or 0xFEED5EEF for the ones with magic numbers set. */
         StreamHelper.writeIntLittleEndian (out, this.dataType);
 
-        // Only can support stereo - other info not available
-        final int numInputs = 2;
-        final int numOutputs = 2;
-
-        /** Number of input channels for routing. */
-        StreamHelper.writeIntLittleEndian (out, numInputs);
-        out.write (CONNECTIONS);
-
-        /** Number of output channels for routing. */
-        StreamHelper.writeIntLittleEndian (out, numOutputs);
-        out.write (CONNECTIONS);
+        writeConnections (out, numInputs);
+        writeConnections (out, NUM_CHANNELS);
 
         // Size of the VST Data and the 2 magic numbers
-        StreamHelper.writeIntLittleEndian (out, data.length);
+        final boolean isOpaque = this.dataType == CHUNK_OPAQUE;
+        StreamHelper.writeIntLittleEndian (out, isOpaque ? data.length : data.length + 8);
 
         // Seems to indicate the magic numbers (0 = magic, 1 = no magic)
-        final boolean isOpaque = this.dataType == CHUNK_OPAQUE;
         StreamHelper.writeIntLittleEndian (out, isOpaque ? 1 : 0);
         // Found: 100000, 100002, 10000C, 10FFFF
         StreamHelper.writeIntLittleEndian (out, 0x100000);
@@ -190,6 +221,25 @@ public class VstChunkHandler extends DeviceChunkHandler
         out.write (0);
         out.write (0);
         createLines (chunk, this.encoder.encode (out.toByteArray ()));
+    }
+
+
+    /**
+     * Write the number of channels for routing and connect them one by one.
+     *
+     * @param out The output stream to write to
+     * @param numChannels The number of channels
+     * @throws IOException Could not write
+     */
+    private static void writeConnections (final OutputStream out, final int numChannels) throws IOException
+    {
+        StreamHelper.writeIntLittleEndian (out, numChannels);
+        for (int i = 0; i < numChannels; i++)
+        {
+            // A bit mask with 8 bytes
+            StreamHelper.writeIntLittleEndian (out, 1 << i);
+            StreamHelper.writeIntLittleEndian (out, 0);
+        }
     }
 
 
@@ -260,9 +310,12 @@ public class VstChunkHandler extends DeviceChunkHandler
 
         // Write size
         if (isOpaque)
+        {
             StreamHelper.writeIntBigEndian (out, data.length);
-
-        out.write (data);
+            out.write (data);
+        }
+        else
+            out.write (swapByteOrder (data));
     }
 
 
@@ -308,7 +361,38 @@ public class VstChunkHandler extends DeviceChunkHandler
 
         this.programName = "";
 
-        return in.readAllBytes ();
+        final byte [] data = in.readAllBytes ();
+        return isOpaque || !isBigEndian (data) ? data : swapByteOrder (data);
+    }
+
+
+    /**
+     * The values of the parameters are big-endian in preset files but files which were created by
+     * the converter up to version 1.2.14 contain them little-endian.
+     *
+     * @param data The values of the parameters (float)
+     * @return True if all values are plausible as big-endian numbers
+     */
+    private static boolean isBigEndian (final byte [] data)
+    {
+        final ByteBuffer buffer = ByteBuffer.wrap (data);
+        while (buffer.remaining () >= 4)
+        {
+            final double value = Math.abs (buffer.getFloat ());
+            if (value != 0 && !(value > 1e-12 && value < 1e6))
+                return false;
+        }
+        return true;
+    }
+
+
+    private static byte [] swapByteOrder (final byte [] data)
+    {
+        final byte [] result = data.clone ();
+        for (int i = 0; i + 3 < data.length; i += 4)
+            for (int j = 0; j < 4; j++)
+                result[i + j] = data[i + 3 - j];
+        return result;
     }
 
 

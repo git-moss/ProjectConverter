@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -37,6 +38,7 @@ import de.mossgrabers.projectconverter.core.IDestinationFormat;
 import de.mossgrabers.projectconverter.core.IMediaFiles;
 import de.mossgrabers.projectconverter.core.TempoMap;
 import de.mossgrabers.projectconverter.core.TimeUtils;
+import de.mossgrabers.projectconverter.format.reaper.BuiltinDeviceCreator;
 import de.mossgrabers.tools.ui.BasicConfig;
 import de.mossgrabers.tools.ui.panel.BoxPanel;
 import jakarta.xml.bind.JAXBContext;
@@ -56,8 +58,10 @@ public class DawProjectCreator extends AbstractCoreTask implements IDestinationF
     private static final String PROJECT_FILE        = "project.xml";
     private static final String METADATA_FILE       = "metadata.xml";
     private static final String REPLACE_ARRANGEMENT = "REPLACE_ARRANGEMENT";
+    private static final String USE_BUILTIN_DEVICES = "USE_BUILTIN_DEVICES";
 
     private CheckBox            replaceArrangement;
+    private CheckBox            useBuiltinDevices;
 
 
     /**
@@ -77,6 +81,7 @@ public class DawProjectCreator extends AbstractCoreTask implements IDestinationF
     {
         final BoxPanel panel = new BoxPanel (Orientation.VERTICAL);
         this.replaceArrangement = panel.createCheckBox ("@IDS_REPLACE_ARRANGEMENT");
+        this.useBuiltinDevices = panel.createCheckBox ("@IDS_USE_BUILTIN_DEVICES");
         return panel.getPane ();
     }
 
@@ -86,6 +91,7 @@ public class DawProjectCreator extends AbstractCoreTask implements IDestinationF
     public void loadSettings (final BasicConfig config)
     {
         this.replaceArrangement.setSelected (config.getBoolean (REPLACE_ARRANGEMENT));
+        this.useBuiltinDevices.setSelected (config.getBoolean (USE_BUILTIN_DEVICES));
     }
 
 
@@ -94,6 +100,7 @@ public class DawProjectCreator extends AbstractCoreTask implements IDestinationF
     public void saveSettings (final BasicConfig config)
     {
         config.setBoolean (REPLACE_ARRANGEMENT, this.replaceArrangement.isSelected ());
+        config.setBoolean (USE_BUILTIN_DEVICES, this.useBuiltinDevices.isSelected ());
     }
 
 
@@ -112,26 +119,33 @@ public class DawProjectCreator extends AbstractCoreTask implements IDestinationF
         if (this.replaceArrangement.isSelected ())
             this.replaceArrangementClips (dawProject.getProject ());
 
-        final File outputFile = getFile (dawProject.getName (), outputPath);
-
-        final String metadataXML = toXML (dawProject.getMetadata ());
-        final String projectXML = toXML (dawProject.getProject ());
-
-        if (this.notifier.isCancelled ())
-            return;
-
-        try (final ZipOutputStream zos = new ZipOutputStream (new FileOutputStream (outputFile)); final IMediaFiles mediaFiles = dawProject.getMediaFiles ())
+        try (final IMediaFiles mediaFiles = dawProject.getMediaFiles ())
         {
-            addToZip (zos, METADATA_FILE, metadataXML.getBytes (StandardCharsets.UTF_8));
-            addToZip (zos, PROJECT_FILE, projectXML.getBytes (StandardCharsets.UTF_8));
+            final Set<String> obsoleteFiles = this.useBuiltinDevices.isSelected () ? new BuiltinDeviceCreator (this.notifier, mediaFiles).replacePlugins (dawProject.getProject ()) : Collections.emptySet ();
 
-            for (final String id: mediaFiles.getAll ())
+            final File outputFile = getFile (dawProject.getName (), outputPath);
+
+            final String metadataXML = toXML (dawProject.getMetadata ());
+            final String projectXML = toXML (dawProject.getProject ());
+
+            if (this.notifier.isCancelled ())
+                return;
+
+            try (final ZipOutputStream zos = new ZipOutputStream (new FileOutputStream (outputFile)))
             {
-                if (this.notifier.isCancelled ())
-                    return;
+                addToZip (zos, METADATA_FILE, metadataXML.getBytes (StandardCharsets.UTF_8));
+                addToZip (zos, PROJECT_FILE, projectXML.getBytes (StandardCharsets.UTF_8));
 
-                this.notifier.log (id.startsWith ("plugins/") ? "IDS_NOTIFY_COMPRESSING_PRESET_FILE" : "IDS_NOTIFY_COMPRESSING_AUDIO_FILE", id);
-                addToZip (zos, id, mediaFiles);
+                for (final String id: mediaFiles.getAll ())
+                {
+                    if (this.notifier.isCancelled ())
+                        return;
+                    if (obsoleteFiles.contains (id))
+                        continue;
+
+                    this.notifier.log (id.startsWith ("plugins/") ? "IDS_NOTIFY_COMPRESSING_PRESET_FILE" : "IDS_NOTIFY_COMPRESSING_AUDIO_FILE", id);
+                    addToZip (zos, id, mediaFiles);
+                }
             }
         }
     }

@@ -56,10 +56,12 @@ import com.bitwig.dawproject.Transport;
 import com.bitwig.dawproject.Unit;
 import com.bitwig.dawproject.device.BuiltinDevice;
 import com.bitwig.dawproject.device.ClapPlugin;
+import com.bitwig.dawproject.device.Compressor;
 import com.bitwig.dawproject.device.Device;
 import com.bitwig.dawproject.device.DeviceRole;
-import com.bitwig.dawproject.device.EqBand;
 import com.bitwig.dawproject.device.Equalizer;
+import com.bitwig.dawproject.device.Limiter;
+import com.bitwig.dawproject.device.NoiseGate;
 import com.bitwig.dawproject.device.Plugin;
 import com.bitwig.dawproject.device.Vst2Plugin;
 import com.bitwig.dawproject.device.Vst3Plugin;
@@ -792,11 +794,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
         for (final Device device: devices)
             if (device instanceof BuiltinDevice)
-            {
-                // TODO Support built-in devices
-                if (!isUnusedEqualizer (device))
-                    this.notifier.logError ("IDS_NOTIFY_BUILT_IN_DEVICE_NOT_CONVERTED", trackName, device.deviceName);
-            }
+                this.convertBuiltinDevice (device, trackName, fxChunk, isTrackActive);
             else if (device.state == null)
                 this.notifier.logError ("IDS_NOTIFY_PLUGIN_WITHOUT_STATE", trackName, String.valueOf (device.deviceName));
             else if (this.convertDevice (device, trackName, fxChunk, mediaFiles, isTrackActive) && (device instanceof Vst2Plugin || device instanceof Vst3Plugin))
@@ -824,20 +822,82 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
 
     /**
-     * Check if a device is an equalizer of which all bands are off. Cubase adds one to nearly all
-     * channels.
+     * Converts a built-in device to the matching plug-in of Reaper. Only the equalizer, compressor,
+     * noise gate and limiter are supported, all others are logged.
      *
-     * @param device The device to check
-     * @return True if it is an equalizer which has no effect
+     * @param device The device to convert
+     * @param trackName The name of the track
+     * @param fxChunk The FX chunk where to add the device information
+     * @param isTrackActive Is the track active?
+     * @throws IOException Could not create the VST chunk
      */
-    private static boolean isUnusedEqualizer (final Device device)
+    private void convertBuiltinDevice (final Device device, final String trackName, final Chunk fxChunk, final boolean isTrackActive) throws IOException
     {
-        if (!(device instanceof final Equalizer equalizer))
-            return false;
-        for (final EqBand band: equalizer.bands)
-            if (getBoolValue (band.enabled, true))
-                return false;
-        return true;
+        if (device instanceof final Equalizer equalizer)
+        {
+            final ReaEqConverter converter = new ReaEqConverter (equalizer);
+            if (!converter.isUsed ())
+                return;
+            if (converter.getNumUnsupportedBands () > 0)
+                this.notifier.logError ("IDS_NOTIFY_EQ_BANDS_NOT_CONVERTED", trackName, Integer.toString (converter.getNumUnsupportedBands ()));
+            addBypassNode (device, fxChunk, isTrackActive);
+            addCockosPlugin (device, fxChunk, "ReaEQ", ReaEqConverter.VST_ID, converter.createState (), true, 2);
+            return;
+        }
+
+        final ReaDynamicsConverter converter = new ReaDynamicsConverter ();
+        switch (device)
+        {
+            case final Compressor compressor:
+                addBypassNode (device, fxChunk, isTrackActive);
+                addCockosPlugin (device, fxChunk, "ReaComp", ReaDynamicsConverter.REACOMP_ID, converter.convertCompressor (compressor), false, 4);
+                break;
+
+            case final NoiseGate gate:
+                addBypassNode (device, fxChunk, isTrackActive);
+                addCockosPlugin (device, fxChunk, "ReaGate", ReaDynamicsConverter.REAGATE_ID, converter.convertGate (gate), false, 4);
+                break;
+
+            case final Limiter limiter:
+                addBypassNode (device, fxChunk, isTrackActive);
+                addCockosPlugin (device, fxChunk, "ReaLimit", ReaDynamicsConverter.REALIMIT_ID, converter.convertLimiter (limiter), true, 2);
+                break;
+
+            default:
+                this.notifier.logError ("IDS_NOTIFY_BUILT_IN_DEVICE_NOT_CONVERTED", trackName, device.deviceName);
+                return;
+        }
+
+        if (!converter.getUnsupportedSettings ().isEmpty ())
+            this.notifier.logError ("IDS_NOTIFY_DEVICE_SETTINGS_NOT_CONVERTED", trackName, String.valueOf (device.deviceName), String.join (", ", converter.getUnsupportedSettings ()));
+    }
+
+
+    /**
+     * Adds one of the VST 2 plug-ins which are part of Reaper.
+     *
+     * @param device The device from which the plug-in is created
+     * @param fxChunk The FX chunk where to add the plug-in
+     * @param pluginName The name of the plug-in
+     * @param vstID The ID of the plug-in
+     * @param state The state of the plug-in
+     * @param isOpaque False if the state contains only the values of the parameters
+     * @param numInputs The number of input channels of the plug-in
+     * @throws IOException Could not create the VST chunk
+     */
+    private static void addCockosPlugin (final Device device, final Chunk fxChunk, final String pluginName, final int vstID, final byte [] state, final boolean isOpaque, final int numInputs) throws IOException
+    {
+        final String name = device.deviceName == null ? "" : device.deviceName;
+        final Chunk vstChunk = addChunk (fxChunk, ReaperTags.CHUNK_VST, "VST: " + pluginName + " (Cockos)", pluginName.toLowerCase (Locale.US) + ".dll", "0", name, createVst2ID (Integer.toString (vstID), pluginName));
+        new VstChunkHandler (true, null).stateToChunk (vstID, state, isOpaque, numInputs, vstChunk);
+    }
+
+
+    private static void addBypassNode (final Device device, final Chunk fxChunk, final boolean isTrackActive)
+    {
+        final boolean bypass = !getBoolValue (device.enabled, true);
+        final boolean offline = !isTrackActive || device.loaded != null && !device.loaded.booleanValue ();
+        addNode (fxChunk, ReaperTags.FXCHAIN_BYPASS, bypass ? "1" : "0", offline ? "1" : "0");
     }
 
 
@@ -868,9 +928,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
             return false;
         }
 
-        final boolean bypass = !getBoolValue (device.enabled, true);
-        final boolean offline = !isTrackActive || device.loaded != null && !device.loaded.booleanValue ();
-        addNode (fxChunk, ReaperTags.FXCHAIN_BYPASS, bypass ? "1" : "0", offline ? "1" : "0");
+        addBypassNode (device, fxChunk, isTrackActive);
 
         if (device instanceof final ClapPlugin clapPlugin)
             this.convertClapDevice (clapPlugin, fxChunk, mediaFiles);
@@ -932,20 +990,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         // Create the Reaper device ID for the VST chunk
         final StringBuilder id = new StringBuilder ();
         if (device instanceof Vst2Plugin)
-        {
-            final StringBuilder fakeVst3ID = new StringBuilder ("VST");
-            // VST2 ID transformed to ASCII text
-            final int vstID = parseVst2ID (device.deviceID);
-            fakeVst3ID.append (intToText (vstID));
-            // First 9 lower case characters of the device name
-            String fakeID = fakeVst3ID.append (device.deviceName.toLowerCase (Locale.US)).toString ();
-            fakeID = fakeID.substring (0, Math.min (16, fakeID.length ()));
-
-            id.append (device.deviceID).append ("<");
-            for (int i = 0; i < 16; i++)
-                id.append (i < fakeID.length () ? Integer.toHexString (fakeID.charAt (i)) : "00");
-            id.append (">");
-        }
+            id.append (createVst2ID (device.deviceID, device.deviceName));
         else if (device instanceof Vst3Plugin)
         {
             // The ID might be formatted as a UUID with dashes
@@ -975,6 +1020,27 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
             // Corrupted states can cause all kinds of exceptions
             this.notifier.logError ("IDS_NOTIFY_COULD_NOT_CREATE_VST_CHUNK", device.state.path);
         }
+    }
+
+
+    /**
+     * Create the ID of a VST 2 plug-in as it is used by Reaper.
+     *
+     * @param deviceID The VST 2 ID
+     * @param deviceName The name of the plug-in
+     * @return The ID
+     */
+    private static String createVst2ID (final String deviceID, final String deviceName)
+    {
+        // VST2 ID transformed to ASCII text and the first 9 lower case characters of the device
+        // name
+        String fakeID = "VST" + intToText (parseVst2ID (deviceID)) + deviceName.toLowerCase (Locale.US);
+        fakeID = fakeID.substring (0, Math.min (16, fakeID.length ()));
+
+        final StringBuilder id = new StringBuilder (deviceID).append ("<");
+        for (int i = 0; i < 16; i++)
+            id.append (i < fakeID.length () ? Integer.toHexString (fakeID.charAt (i)) : "00");
+        return id.append (">").toString ();
     }
 
 
