@@ -17,9 +17,13 @@
 * Fixed: DAWproject to Reaper: Projects without a transport, without track content types or with dashes in VST 3 IDs could not be converted.
 * Fixed: Reaper to DAWproject: The time unit of markers was missing and their positions were wrong in Bitwig in projects with tempo changes.
 * Fixed: Reaper to DAWproject: Some markers were missing.
+* Fixed: DAWproject to Reaper: Markers without a name lost their color or were converted to regions.
+* New: The color of scenes is converted when creating an arrangement from the Clip Launcher Data.
+* Fixed: Scenes which contain only one clip slot without lanes were lost when creating an arrangement from the Clip Launcher Data.
 * Fixed: Scenes in which no clip has a duration were lost when creating an arrangement from the Clip Launcher Data.
 * Tempo and time signature
   * New: DAWproject to Reaper: Tempo and time signature automation is converted, all positions consider tempo changes.
+  * Fixed: DAWproject to Reaper: Markers, tempo and time signature automation were lost if the arrangement has no lanes.
   * Fixed: Reaper project as a source without a tempo timeline crashed.
   * Fixed: Reaper projects without a tempo setting could not be converted.
   * Fixed: Linear tempo changes from Reaper started one tempo point too late, which moved clips in projects with tempo ramps.
@@ -27,6 +31,7 @@
   * Fixed: Reaper to DAWproject: The time signature was lost if it was set at the start of the tempo envelope.
   * Fixed: Reaper to DAWproject: Linear tempo changes were not recognized by Bitwig.
 * Tracks and mixer
+  * New: DAWproject to Reaper: VCA channels, sends and clips of the master track as well as lost settings of groups are logged.
   * New: The output of tracks is converted if it is not the parent folder or the master (e.g. a bus).
   * Fixed: Old Reaper projects without a top level folder structure had missing tracks.
   * Fixed: Reaper to DAWproject: Projects which close more folders than are open could not be converted.
@@ -39,9 +44,15 @@
   * Fixed: DAWproject to Reaper: Sends to group tracks were lost.
   * Fixed: DAWproject to Reaper: Pre-fader sends were converted to pre-FX ones.
   * Fixed: DAWproject to Reaper: The volume was lost if a track had no panorama and vice versa.
+  * Fixed: DAWproject to Reaper: Volumes and volume automation in decibel were converted to wrong values.
+  * Fixed: DAWproject to Reaper: Panorama values with a linear unit were converted to wrong values.
 * Items and clips
+  * New: The color of items is converted.
   * New: DAWproject to Reaper: Linked clips are converted.
+  * New: DAWproject to Reaper: The number of clips which are exported without any content (e.g. by Cubase) is logged.
   * New: Reaper to DAWproject: The active take of an item is converted instead of the first one.
+  * Fixed: DAWproject to Reaper: The play stop of a clip was ignored if the clip is longer.
+  * Fixed: DAWproject to Reaper: All clips of a track without a mixer channel were lost.
   * Fixed: Time units set on lanes and warps of a DAWproject were ignored.
   * Fixed: DAWproject to Reaper: clips in lanes with the time unit seconds were placed at wrong positions (#27).
   * Fixed: DAWproject to Reaper: fade lengths in beats were not converted.
@@ -73,6 +84,7 @@
   * New: Reaper to DAWproject: The play rate of items is converted.
   * New: Video clips are converted from DAWproject to Reaper.
   * New: Video items of a Reaper project are converted to audio clips with the audio of the video (MP4 and QuickTime files).
+  * New: DAWproject to Reaper: Warps which contain anything else than audio or video are logged.
   * Fixed: Media files with an absolute path in a DAWproject were not found.
   * Fixed: Reaper to DAWproject: The length of audio files was cut to full seconds.
   * Fixed: DAWproject to Reaper: Looped audio clips which are longer than their loop created overlapping items.

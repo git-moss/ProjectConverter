@@ -1430,7 +1430,9 @@
      <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
       <text:p>NAME</text:p>
      </table:table-cell>
-     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>COLOR</text:p>
+     </table:table-cell>
      <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
       <text:p>NOTES</text:p>
      </table:table-cell>
@@ -1573,7 +1575,9 @@
      <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
       <text:p>region (option)</text:p>
      </table:table-cell>
-     <table:table-cell table:style-name="cer"/>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string">
+      <text:p>region, only the color (option)</text:p>
+     </table:table-cell>
      <table:covered-table-cell table:style-name="cer"/>
      <table:covered-table-cell table:style-name="cesep"/>
      <table:covered-table-cell table:style-name="ceo"/>

@@ -11,6 +11,7 @@ import java.io.InputStream;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -139,7 +140,8 @@ public class DawProjectCreator extends AbstractCoreTask implements IDestinationF
     /**
      * Create an arrangement from the Clip Launcher Data. This puts all clips from the Scenes in the
      * DAWproject's Arranger. Each scene section has the length of the longest clip in the scene.
-     * Additionally, range markers are created for each scene using the name of the scene.
+     * Additionally, range markers are created for each scene using the name
+     * and color of the scene.
      *
      * @param project The DAWproject to modify
      */
@@ -173,9 +175,10 @@ public class DawProjectCreator extends AbstractCoreTask implements IDestinationF
         double sceneOffset = 0;
         for (final Scene scene: project.scenes)
         {
-            if (scene.content instanceof final Lanes sceneLanes)
+            // The content can also be only one clip slot
+            if (scene.content instanceof Lanes || scene.content instanceof ClipSlot)
             {
-                final List<ClipSlot> clipSlots = getClipSlots (sceneLanes.lanes);
+                final List<ClipSlot> clipSlots = getClipSlots (scene.content instanceof final Lanes sceneLanes ? sceneLanes.lanes : Collections.singletonList (scene.content));
                 TimeUtils.setMissingDurations (clipSlots, sourceIsBeats, tempoMap);
                 final double maxDuration = TimeUtils.getMaxDuration (clipSlots);
                 if (maxDuration <= 0 && !clipSlots.isEmpty ())
@@ -209,6 +212,7 @@ public class DawProjectCreator extends AbstractCoreTask implements IDestinationF
                 final Marker marker = new Marker ();
                 marker.time = sceneOffset;
                 marker.name = scene.name == null ? "Scene" + sceneCounter : scene.name;
+                marker.color = scene.color;
                 markers.markers.add (marker);
 
                 sceneOffset += maxDuration;

@@ -2055,6 +2055,10 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
             final Chunk takeChunk = getActiveTake (itemChunk);
             clip.name = getParam (takeChunk.getChildNode (ReaperTags.ITEM_NAME), null);
+            // COLOR 16777471 R - the color of the item, only set if the custom color flag is present
+            final int color = getIntParam (itemChunk.getChildNode (ReaperTags.ITEM_COLOR), -1);
+            if (hasCustomColor (color))
+                clip.color = toHexColor (color);
             clip.time = handleTime (beatsAndTime, clipPosition, false);
             clip.contentTimeUnit = beatsAndTime.destinationIsBeats ? TimeUnit.BEATS : TimeUnit.SECONDS;
             clip.duration = Double.valueOf (handleDuration (beatsAndTime, clipPosition, clipDuration));
@@ -2429,7 +2433,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
 
             final Chunk pooledEnvelope = folderStructure.pooledEnvelopes.get (getParam (itemNode, 0, ""));
             final List<RealPoint> itemPoints = valueConverter == null || pooledEnvelope == null ? Collections.emptyList () : readAutomationItem (itemNode, pooledEnvelope, start, end, tempoMap);
-            if (itemPoints.isEmpty ())
+            if (valueConverter == null || itemPoints.isEmpty ())
             {
                 lostItems++;
                 continue;

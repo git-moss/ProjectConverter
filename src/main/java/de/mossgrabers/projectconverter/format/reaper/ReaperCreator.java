@@ -20,6 +20,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -140,6 +142,8 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
      * The length of an item which only contains MIDI envelopes after the last change in seconds.
      */
     private static final double                MIDI_ENVELOPE_ITEM_TAIL           = 0.1;
+    /** Ignore rounding errors of mixer settings. */
+    private static final double                NEUTRAL_TOLERANCE                 = 0.0001;
     /** The maximum distance of a tempo and a signature change to be at the same position. */
     private static final double                SAME_TIME_TOLERANCE               = 0.000001;
     /** Ignore notes at the borders of a range which are only visible due to rounding errors. */
@@ -294,9 +298,28 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
                 this.convertArrangementLanes (rootChunk, project, masterTrack, parameters, arrangementIsBeats);
             else
                 this.convertScenes (rootChunk, project, masterTrack, parameters, arrangementIsBeats);
+            this.logLostContent (parameters);
 
             this.saveProject (rootChunk, dawProject, mediaFiles, parameters, getOutputPath (dawProject.getName (), outputPath));
         }
+    }
+
+
+    /**
+     * Log all parts which were collected during the conversion and which could not be converted.
+     *
+     * @param parameters The parameters
+     */
+    private void logLostContent (final Parameters parameters)
+    {
+        for (final Track group: parameters.lostGroups)
+            this.notifier.logError ("IDS_NOTIFY_GROUP_NOT_CONVERTED", getTrackLabel (group, parameters));
+        if (parameters.hasMasterClips)
+            this.notifier.logError ("IDS_NOTIFY_MASTER_CLIPS_NOT_CONVERTED");
+
+        // Clips without content and length, e.g. Cubase exports such clips
+        for (final Map.Entry<Track, Set<Clip>> entry: parameters.emptyClips.entrySet ())
+            this.notifier.logError ("IDS_NOTIFY_EMPTY_CLIPS_NOT_CONVERTED", getTrackLabel (entry.getKey (), parameters), Integer.toString (entry.getValue ().size ()));
     }
 
 
@@ -593,6 +616,10 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         if (masterTrack.color != null)
             addNode (rootChunk, ReaperTags.MASTER_COLOR, Integer.toString (this.fromHexColor (masterTrack.color)));
 
+        // There are no sends from the master to a track in Reaper
+        if (channel.sends != null && !channel.sends.isEmpty ())
+            this.notifier.logError ("IDS_NOTIFY_MASTER_SENDS_NOT_CONVERTED");
+
         this.convertDevices (mediaFiles, masterTrack.name, channel.devices, masterTrack.loaded == null || masterTrack.loaded.booleanValue (), rootChunk, ReaperTags.MASTER_CHUNK_FXCHAIN, parameters);
     }
 
@@ -673,6 +700,26 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         addNode (trackChunk, ReaperTags.TRACK_MAIN_SEND, "0", "0");
         // A post-fader send with 0dB
         addNode (destinationChunk, ReaperTags.TRACK_AUX_RECEIVE, parameters.trackMapping.get (track).toString (), "0", "1.0", "0", "0");
+    }
+
+
+    /**
+     * Check if a channel does not change the signal.
+     *
+     * @param channel The channel, might be null
+     * @return True if all mixer settings are neutral and there are no devices and sends
+     */
+    private static boolean isNeutral (final Channel channel)
+    {
+        if (channel == null)
+            return true;
+        if (getBoolValue (channel.mute, false) || channel.devices != null && !channel.devices.isEmpty () || channel.sends != null && !channel.sends.isEmpty ())
+            return false;
+        final RealParameter volume = channel.volume;
+        if (volume != null && volume.value != null && Math.abs (volume.value.doubleValue () - (volume.unit == Unit.DECIBEL ? 0 : 1)) > NEUTRAL_TOLERANCE)
+            return false;
+        final RealParameter pan = channel.pan;
+        return pan == null || pan.value == null || Math.abs (pan.value.doubleValue () - (isLinearPanorama (pan) ? 0 : 0.5)) <= NEUTRAL_TOLERANCE;
     }
 
 
@@ -1004,13 +1051,23 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         final Track track = trackInfo.track;
         this.createTrack (trackChunk, trackInfo.folder == null ? trackInfo.track : trackInfo.folder, trackInfo.type, trackInfo.direction);
 
-        if (track == null || track.channel == null)
+        if (track == null)
             return;
+
+        // The master track of a group replaces the group
+        if (trackInfo.folder != null && trackInfo.folder != track && !isNeutral (trackInfo.folder.channel))
+            parameters.lostGroups.add (trackInfo.folder);
 
         parameters.chunkMapping.put (track, trackChunk);
         parameters.trackMapping.put (track, Integer.valueOf (trackIndex));
 
+        // The channel is optional but the track can still contain clips
         final Channel channel = track.channel;
+        if (channel == null)
+            return;
+
+        if (channel.role == MixerRole.VCA)
+            this.notifier.logError ("IDS_NOTIFY_VCA_NOT_CONVERTED", getTrackLabel (track, parameters));
 
         // Number of channels
         if (channel.audioChannels != null)
@@ -1069,6 +1126,24 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
             clipDuration = duration;
         else
             clipDuration = tempoMap.convertLength (clipStart, TimeUtils.getPlayRange (clip), clipContentIsBeats, clipsIsBeats);
+
+        // The content ends at the play stop even if the clip is longer. It has no effect on loops
+        final double playRange = TimeUtils.getPlayRange (clip);
+        if (duration >= 0 && playRange > 0 && !isLooped (clip))
+        {
+            final double playDuration = tempoMap.convertLength (clipStart, playRange, clipContentIsBeats, clipsIsBeats);
+            // Ignore differences which are caused by rounding errors
+            if (clipDuration - playDuration > MINIMUM_ITEM_LENGTH)
+                clipDuration = playDuration;
+        }
+
+        // There is nothing to convert if the clip has neither content nor a length. Count each clip
+        // only once even if it is repeated
+        if (getContent (clip) == null && clipDuration >= 0 && clipDuration <= MINIMUM_ITEM_LENGTH)
+        {
+            parameters.emptyClips.computeIfAbsent (track, _ -> new HashSet<> ()).add (sourceClip);
+            return;
+        }
 
         if (parentClip.duration < 0)
         {
@@ -1152,6 +1227,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
         final Clip result = new Clip ();
         result.name = clip.name;
+        result.color = clip.color;
         result.comment = clip.comment;
         result.enable = clip.enable;
         result.content = clip.content;
@@ -1175,6 +1251,12 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
             result.fadeOutTime = Double.valueOf (-tempoMap.convertLength (end, -clip.fadeOutTime.doubleValue (), isFadeInBeats (clip, clipsIsBeats), false));
         }
         return result;
+    }
+
+
+    private static boolean isLooped (final Clip clip)
+    {
+        return clip.loopEnd != null && clip.loopEnd.doubleValue () - (clip.loopStart == null ? 0 : clip.loopStart.doubleValue ()) > MINIMUM_ITEM_LENGTH;
     }
 
 
@@ -1293,6 +1375,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         result.isFirst = isFirst;
         result.comment = getClipComment (clip, parentClip);
         result.name = getClipName (clip, parentClip);
+        result.color = getClipColor (clip, parentClip);
         result.mute = parentClip.mute || clip.enable != null && !clip.enable.booleanValue ();
 
         // The absolute position and duration in seconds
@@ -1382,6 +1465,10 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         final double fadeIn = getFadeIn (clip, parentClip, clipsIsBeats, start, parameters);
         final double fadeOut = getFadeOut (clip, parentClip, clipsIsBeats, start + length, parameters);
         final Chunk itemChunk = createClipChunk (trackChunk, getClipName (clip, parentClip), start, length, itemOffset, fadeIn, fadeOut, parentClip.mute || clip.enable != null && !clip.enable.booleanValue ());
+
+        final String color = getClipColor (clip, parentClip);
+        if (color != null)
+            addNode (itemChunk, ReaperTags.ITEM_COLOR, Integer.toString (this.fromHexColor (color)), "R");
 
         final String comment = getClipComment (clip, parentClip);
         if (isFirst && comment != null && !comment.isBlank ())
@@ -1672,14 +1759,14 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         switch (content)
         {
             case final MediaFile media -> this.convertMedia (itemChunk, parameters, media, 1);
-            case final Warps warps -> {
-                if (warps.content instanceof final MediaFile media && isStretched (warps.events))
-                {
-                    this.convertMedia (itemChunk, parameters, media, 1);
-                    addStretchMarkers (itemChunk, warps, itemRange, parameters.tempoMap);
-                }
-                else
-                    this.convertWarps (itemChunk, parameters, warps, itemRange.contentIsBeats, itemRange.start, itemRange.length);
+            case final Warps warps when warps.content instanceof final MediaFile media && isStretched (warps.events) -> {
+                this.convertMedia (itemChunk, parameters, media, 1);
+                addStretchMarkers (itemChunk, warps, itemRange, parameters.tempoMap);
+            }
+            case final Warps warps when warps.content instanceof MediaFile -> this.convertWarps (itemChunk, parameters, warps, itemRange.contentIsBeats, itemRange.start, itemRange.length);
+            case final Warps warps when isFirst -> this.notifier.logError ("IDS_NOTIFY_WARPS_NOT_CONVERTED", warps.content == null ? "?" : warps.content.getClass ().getSimpleName ());
+            case final Warps _ -> {
+                // Report unsupported content only once and not for each pass of a loop
             }
             default -> {
                 // Report unsupported content only once and not for each pass of a loop
@@ -1705,6 +1792,19 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
     private static String getClipName (final Clip clip, final ParentClip parentClip)
     {
         return clip.name == null || clip.name.isBlank () ? parentClip.name : clip.name;
+    }
+
+
+    /**
+     * Get the color of a clip. If it has none the color of the parent clip is used.
+     *
+     * @param clip The clip
+     * @param parentClip The parent clip
+     * @return The color, might be null
+     */
+    private static String getClipColor (final Clip clip, final ParentClip parentClip)
+    {
+        return clip.color == null || clip.color.isBlank () ? parentClip.color : clip.color;
     }
 
 
@@ -2431,20 +2531,25 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
      */
     private void convertArrangementLanes (final Chunk rootChunk, final Project project, final Track masterTrack, final Parameters parameters, final boolean arrangementIsBeats)
     {
-        if (project.arrangement == null || project.arrangement.lanes == null)
+        if (project.arrangement == null)
             return;
 
         if (project.arrangement.markers != null)
             this.convertMarkers (rootChunk, parameters, project.arrangement.markers, arrangementIsBeats);
 
-        for (final Timeline timeline: project.arrangement.lanes.lanes)
-            if (timeline instanceof final Lanes lanes)
-                collectMidiEnvelopes (lanes, null, parameters, arrangementIsBeats);
+        // The lanes are optional
+        if (project.arrangement.lanes != null)
+        {
+            for (final Timeline timeline: project.arrangement.lanes.lanes)
+                if (timeline instanceof final Lanes lanes)
+                    collectMidiEnvelopes (lanes, null, parameters, arrangementIsBeats);
 
-        for (final Timeline timeline: project.arrangement.lanes.lanes)
-            this.convertTimeline (rootChunk, masterTrack, parameters, arrangementIsBeats, timeline);
+            for (final Timeline timeline: project.arrangement.lanes.lanes)
+                this.convertTimeline (rootChunk, masterTrack, parameters, arrangementIsBeats, timeline);
 
-        this.createMidiEnvelopeItems (parameters);
+            this.createMidiEnvelopeItems (parameters);
+        }
+
         createTempoSignatureEnvelope (rootChunk, parameters);
     }
 
@@ -2534,8 +2639,8 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
                 // Is there a ramp in the gap which starts or ends outside of it?
                 if (previous != null && previous.isLinear && isChange && previous.position < gapEnd && time > gapStart)
                 {
-                    start = Math.min (start, Math.max (previous.position, gapStart));
-                    end = Math.max (end, Math.min (time, gapEnd));
+                    start = Math.clamp (previous.position, gapStart, start);
+                    end = Math.clamp (time, end, gapEnd);
                 }
                 previous = point;
             }
@@ -2556,10 +2661,9 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         {
             case final Markers markers when markers.markers != null -> this.convertMarkers (rootChunk, parameters, markers, arrangementIsBeats);
             case final Lanes lanes when lanes.track != null -> this.convertLanes (rootChunk, parameters, null, lanes, masterTrack, arrangementIsBeats);
-            case final Lanes lanes -> {
+            case final Lanes lanes when hasContent (lanes, parameters) -> this.notifier.logError ("IDS_NOTIFY_LANE_WITHOUT_TRACK");
+            case final Lanes _ -> {
                 // E.g. Cubase writes an empty lane for its marker track
-                if (hasContent (lanes, parameters))
-                    this.notifier.logError ("IDS_NOTIFY_LANE_WITHOUT_TRACK");
             }
             default -> this.notifier.logError ("IDS_NOTIFY_UNSUPPORTED_TYPE_IN_LANE", timeline.getClass ().getName ());
         }
@@ -2621,12 +2725,14 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         int sceneNum = 1;
         for (final Scene scene: project.scenes)
         {
-            if (scene.content instanceof final Lanes lanes)
+            // The content can also be only one clip slot
+            final List<Timeline> timelines = scene.content instanceof final Lanes lanes ? lanes.lanes : Collections.singletonList (scene.content);
+            final List<ClipSlot> clipSlots = getClipSlots (timelines, masterTrack, parameters);
+            if (!clipSlots.isEmpty ())
             {
-                final List<ClipSlot> clipSlots = getClipSlots (lanes.lanes, masterTrack, parameters);
                 TimeUtils.setMissingDurations (clipSlots, sourceIsBeats, parameters.tempoMap);
                 final double maxDuration = TimeUtils.getMaxDuration (clipSlots);
-                if (maxDuration <= 0 && !clipSlots.isEmpty ())
+                if (maxDuration <= 0)
                     this.notifier.logError ("IDS_NOTIFY_SCENE_WITHOUT_LENGTH", scene.name == null ? Integer.toString (sceneNum) : scene.name);
                 for (final ClipSlot clipSlot: clipSlots)
                 {
@@ -2657,11 +2763,11 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
                 if (maxDuration > 0)
                 {
-                    // Create a range marker for the scene with the name of the scene
+                    // Create a range marker for the scene with the name and color of the scene
                     final boolean isBeats = TimeUtils.updateIsBeats (scene.content, sourceIsBeats);
-                    final int color = 0;
+                    final int color = scene.color == null ? 0 : this.fromHexColor (scene.color);
                     double pos = parameters.tempoMap.toSeconds (sceneOffset, isBeats);
-                    addNode (rootChunk, ReaperTags.PROJECT_MARKER, Integer.toString (sceneNum), Double.toString (pos), scene.name, "1", Integer.toString (color));
+                    addNode (rootChunk, ReaperTags.PROJECT_MARKER, Integer.toString (sceneNum), Double.toString (pos), scene.name == null ? "" : scene.name, "1", Integer.toString (color));
                     sceneOffset += maxDuration;
                     pos = parameters.tempoMap.toSeconds (sceneOffset, isBeats);
                     addNode (rootChunk, ReaperTags.PROJECT_MARKER, Integer.toString (sceneNum), Double.toString (pos), "", "1");
@@ -2677,12 +2783,20 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
     {
         final List<ClipSlot> clipSlots = new ArrayList<> ();
         for (final Timeline timeline: timelines)
-            if (timeline instanceof final ClipSlot clipSlot && clipSlot.clip != null && clipSlot.track != null && clipSlot.track != masterTrack)
+            if (timeline instanceof final ClipSlot clipSlot && clipSlot.clip != null && clipSlot.track != null)
             {
-                // Note: this returns null if the track is a folder track which cannot contain clips
-                // in Reaper
+                if (clipSlot.track == masterTrack)
+                {
+                    parameters.hasMasterClips = true;
+                    continue;
+                }
+
+                // Note: this returns null if the track is a group which is replaced by its master
+                // track
                 final Chunk trackChunk = parameters.chunkMapping.get (clipSlot.track);
-                if (trackChunk != null)
+                if (trackChunk == null)
+                    parameters.lostGroups.add (clipSlot.track);
+                else
                     clipSlots.add (clipSlot);
             }
         return clipSlots;
@@ -2694,9 +2808,13 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         final Track track = lanes.track == null ? ownerTrack : lanes.track;
         final boolean lanesIsBeats = TimeUtils.updateIsBeats (lanes, arrangementIsBeats);
         final Chunk trackChunk = track == masterTrack ? rootOrItemChunk : parameters.chunkMapping.get (track);
-        // Note: it is null for folder tracks which cannot contain clips in Reaper
+        // Note: it is null for groups which are replaced by their master track
         if (trackChunk == null)
+        {
+            if (hasContent (lanes, parameters))
+                parameters.lostGroups.add (track);
             return;
+        }
 
         for (final Timeline trackTimeline: lanes.lanes)
         {
@@ -2708,13 +2826,14 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
                 case final Lanes nestedLanes -> this.convertLanes (rootOrItemChunk, parameters, track, nestedLanes, masterTrack, timelineIsBeats);
 
+                // There are no items on the master track in Reaper
+                case final Clips clips when track == masterTrack -> parameters.hasMasterClips |= hasContent (clips, parameters);
+
                 case final Clips clips -> {
                     final ParentClip parentClip = new ParentClip ();
                     parentClip.contentIsBeats = timelineIsBeats;
                     this.convertClips (trackChunk, track, clips, parentClip, parameters);
                 }
-
-                case final Warps warps -> this.convertWarps (rootOrItemChunk, parameters, warps, lanesIsBeats, 0, 0);
 
                 default -> this.notifier.logError ("IDS_NOTIFY_UNSUPPORTED_TYPE_IN_LANE", trackTimeline.getClass ().getName ());
 
@@ -2734,7 +2853,9 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
             // marker.comment - Marker comment not in Reaper
 
-            addNode (rootChunk, ReaperTags.PROJECT_MARKER, Integer.toString (i), Double.toString (position), marker.name, "0", Integer.toString (color));
+            // The name is optional but must not be left out, otherwise the following values are at the
+            // wrong position
+            addNode (rootChunk, ReaperTags.PROJECT_MARKER, Integer.toString (i), Double.toString (position), marker.name == null ? "" : marker.name, "0", Integer.toString (color));
         }
     }
 
@@ -2835,7 +2956,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         if (channel.pan == envelope.target.parameter)
         {
             final String envelopeName = track == masterTrack ? ReaperTags.MASTER_PANORAMA_ENVELOPE : ReaperTags.TRACK_PANORAMA_ENVELOPE;
-            final Chunk envelopeChunk = createEnvelope (trackChunk, envelopeName, envelope, Conversions::normalizedToPanEnvelope, sourceIsBeats, parameters);
+            final Chunk envelopeChunk = createEnvelope (trackChunk, envelopeName, envelope, createPanoramaConverter (envelope), sourceIsBeats, parameters);
             resetTrim (envelopeChunk, trackChunk.getChildNode (volumePanName), 1, "0.0");
             return;
         }
@@ -2866,7 +2987,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
                 if (sendReceive != null)
                 {
                     final String envelopeName = isVolume ? ReaperTags.TRACK_AUX_ENVELOPE : ReaperTags.TRACK_AUX_PAN_ENVELOPE;
-                    final DoubleUnaryOperator valueConverter = isVolume ? DoubleUnaryOperator.identity () : Conversions::normalizedToPanEnvelope;
+                    final DoubleUnaryOperator valueConverter = isVolume ? DoubleUnaryOperator.identity () : createPanoramaConverter (envelope);
                     final Chunk envelopeChunk = createEnvelope (sendReceive.trackChunk, envelopeName, envelope, valueConverter, sourceIsBeats, parameters);
 
                     // The envelopes must be directly after the receive to which they belong
@@ -2976,7 +3097,8 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         final boolean isBeats = TimeUtils.updateIsBeats (trackEnvelope, sourceIsBeats);
 
         final boolean isVolume = VOLUME_ENVELOPES.contains (envelopeName);
-        for (final Point point: addTempoChangePoints (trackEnvelope.points, isBeats, 0, isVolume, parameters.tempoMap))
+        final List<Point> points = isVolume ? getVolumePoints (trackEnvelope) : trackEnvelope.points;
+        for (final Point point: addTempoChangePoints (points, isBeats, 0, isVolume, parameters.tempoMap))
         {
             if (point.time == null)
                 continue;
@@ -3009,6 +3131,47 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
             }
         }
         return envelopeChunk;
+    }
+
+
+    /**
+     * Create the converter for the points of a panorama automation, which are either normalized or
+     * linear.
+     *
+     * @param envelope The automation, the unit of the parameter is used if it has none
+     * @return The converter to the values of a panorama envelope
+     */
+    private static DoubleUnaryOperator createPanoramaConverter (final Points envelope)
+    {
+        final RealParameter pan = envelope.target.parameter instanceof final RealParameter realParameter ? realParameter : null;
+        final boolean isLinear = envelope.unit == null ? pan != null && isLinearPanorama (pan) : envelope.unit == Unit.LINEAR && (pan == null || pan.min == null || pan.min.doubleValue () < 0);
+        return isLinear ? value -> Conversions.normalizedToPanEnvelope (Conversions.linearPanToNormalized (value)) : Conversions::normalizedToPanEnvelope;
+    }
+
+
+    /**
+     * Get the points of a volume automation with linear values, since they can also be in decibel.
+     *
+     * @param envelope The automation, the unit of the parameter is used if it has none
+     * @return The points
+     */
+    private static List<Point> getVolumePoints (final Points envelope)
+    {
+        final Unit unit = envelope.unit == null && envelope.target.parameter instanceof final RealParameter realParameter ? realParameter.unit : envelope.unit;
+        if (unit != Unit.DECIBEL)
+            return envelope.points;
+
+        final List<Point> result = new ArrayList<> ();
+        for (final Point point: envelope.points)
+            if (point instanceof final RealPoint realPoint && realPoint.value != null)
+            {
+                final RealPoint linearPoint = new RealPoint ();
+                linearPoint.time = realPoint.time;
+                linearPoint.value = Double.valueOf (Conversions.dbToLinear (realPoint.value.doubleValue ()));
+                linearPoint.interpolation = realPoint.interpolation;
+                result.add (linearPoint);
+            }
+        return result;
     }
 
 
@@ -3273,6 +3436,8 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         // The volume is optional, use 0dB if it is missing
         if (volume == null)
             return "1.0";
+        if (volume.unit == Unit.DECIBEL)
+            return Double.toString (Conversions.dbToLinear (volume.value == null ? 0 : volume.value.doubleValue ()));
         final double value = this.getDoubleValue (volume, Unit.LINEAR);
         return Double.toString (Conversions.dBToValue (value, maxLevelDB));
     }
@@ -3282,7 +3447,21 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
     {
         if (pan == null)
             return "0";
+        if (isLinearPanorama (pan))
+            return Double.toString (pan.value == null ? 0 : Math.clamp (pan.value.doubleValue (), -1.0, 1.0));
         return Double.toString (this.getDoubleValue (pan, Unit.NORMALIZED) * 2.0 - 1);
+    }
+
+
+    /**
+     * Check if a panorama is in the range of [-1..1] instead of the normalized range of [0..1].
+     *
+     * @param pan The panorama parameter
+     * @return True if the unit is linear
+     */
+    private static boolean isLinearPanorama (final RealParameter pan)
+    {
+        return pan.unit == Unit.LINEAR && (pan.min == null || pan.min.doubleValue () < 0);
     }
 
 
@@ -3291,7 +3470,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         if (pan == null || pan.value == null)
             return "0";
         // ProjectConverter up to version 1.2.14 did write the range of [-1..1]
-        if (pan.min != null && pan.min.doubleValue () < 0)
+        if (!isLinearPanorama (pan) && pan.min != null && pan.min.doubleValue () < 0)
             return this.getValueAsString (pan, Unit.NORMALIZED, "0");
         return this.convertPanorama (pan);
     }
@@ -3343,6 +3522,11 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         private final Map<Send, SendReceive>          sendMapping      = new HashMap<> ();
         /** The MIDI envelopes which are stored on the tracks. */
         private final Map<Chunk, List<Automation>>    midiEnvelopes    = new HashMap<> ();
+        /** The groups which have settings or content but are replaced by their master track. */
+        private final Set<Track>                      lostGroups       = new LinkedHashSet<> ();
+        private boolean                               hasMasterClips   = false;
+        /** The clips without content and length in the order of the tracks. */
+        private final Map<Track, Set<Clip>>           emptyClips       = new LinkedHashMap<> ();
         /** The created MIDI items of the tracks. */
         private final Map<Chunk, List<ItemRange>>     midiItems        = new HashMap<> ();
     }
@@ -3415,6 +3599,7 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
         // False if this is a repetition, e.g. a further pass of a loop
         boolean isFirst        = true;
         String  name;
+        String  color;
         String  comment;
         boolean mute;
         // The fades of the parent clip in seconds

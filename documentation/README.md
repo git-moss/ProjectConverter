@@ -77,6 +77,7 @@ Parts of a project which cannot be converted are listed in the log.
 	* Video from Reaper to DAWproject: only the audio of MP4 and QuickTime files is exported. Video items in other formats or without audio are skipped.
 	* Disabled envelopes of plug-ins. VST export supports normalized real-valued parameters with linear or hold points. Some DAWs may not correctly import tempo automation. VST 3 export relies on Reaper resolving parameter IDs when the plug-in is available; verify the automation after opening the project, especially if a plug-in or parameter is missing.
 	* Mute automation of the master track.
+	* VCA channels, they are converted to normal tracks. Sends and clips of the master track.
 	* Timbre and formant expressions of clips and notes. Gain, panorama and transpose expressions of notes.
 	* Complex routings (beyond normal sends and the output of a track).
 

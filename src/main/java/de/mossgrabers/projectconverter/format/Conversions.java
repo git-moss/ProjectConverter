@@ -39,7 +39,13 @@ public class Conversions
     }
 
 
-    private static double dbToLinear (final double dbValue)
+    /**
+     * Converts a value in decibel to a linear value.
+     *
+     * @param dbValue The value in dB, 0 is unity gain
+     * @return The linear value, 1 is unity gain
+     */
+    public static double dbToLinear (final double dbValue)
     {
         if (dbValue <= -150)
             return 0.0000000298023223876953125;
@@ -137,6 +143,18 @@ public class Conversions
     public static double normalizedToPanEnvelope (final double normalizedValue)
     {
         return 1.0 - normalizedValue * 2.0;
+    }
+
+
+    /**
+     * Converts a linear panorama value to a normalized value.
+     *
+     * @param linearValue The value in the range of [-1..1], -1 is left
+     * @return The value in the range of [0..1], 0 is left
+     */
+    public static double linearPanToNormalized (final double linearValue)
+    {
+        return (Math.clamp (linearValue, -1.0, 1.0) + 1.0) / 2.0;
     }
 
 
