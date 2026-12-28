@@ -286,6 +286,7 @@
     <table:table-column table:style-name="co10" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co14" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co14" table:default-cell-style-name="Default"/>
+    <table:table-column table:style-name="co29" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co9" table:default-cell-style-name="Default"/>
     <table:table-column table:style-name="co16" table:default-cell-style-name="Default"/>
@@ -572,6 +573,9 @@
      </table:table-cell>
      <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
       <text:p>send panorama</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
+      <text:p>send enabled</text:p>
      </table:table-cell>
      <table:table-cell table:style-name="cehead" office:value-type="string" calcext:value-type="string">
       <text:p>VST 2 parameters</text:p>
@@ -941,6 +945,9 @@
      <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
       <text:p>Points</text:p>
      </table:table-cell>
+     <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>Points</text:p>
+     </table:table-cell>
      <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
      <table:table-cell table:style-name="ceg" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
      <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
@@ -1138,6 +1145,7 @@
      <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="ceg"/>
@@ -1417,6 +1425,9 @@
      <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
       <text:p>AUXPANENV</text:p>
      </table:table-cell>
+     <table:table-cell table:style-name="ceo" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
+      <text:p>AUXMUTEENV (not for muted sends of effect tracks)</text:p>
+     </table:table-cell>
      <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string" table:number-columns-spanned="1" table:number-rows-spanned="2">
       <text:p>PARMENV</text:p>
      </table:table-cell>
@@ -1651,6 +1662,7 @@
      <table:covered-table-cell table:style-name="ceo"/>
      <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="ceg"/>
+     <table:covered-table-cell table:style-name="ceo"/>
      <table:covered-table-cell table:style-name="ceg"/>
      <table:covered-table-cell table:style-name="ceg"/>
      <table:table-cell table:style-name="cer" office:value-type="string" calcext:value-type="string">
@@ -1923,6 +1935,7 @@
      <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
      <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
      <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
+     <table:table-cell table:style-name="cer" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
      <table:table-cell table:style-name="cesep" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
      <table:table-cell table:style-name="ceo" table:number-columns-spanned="1" table:number-rows-spanned="2"/>
      <table:table-cell table:style-name="ceg" office:value-type="string" calcext:value-type="string">
@@ -2132,6 +2145,7 @@
      <table:covered-table-cell table:style-name="cer"/>
      <table:covered-table-cell table:style-name="cer"/>
      <table:covered-table-cell table:style-name="cesep"/>
+     <table:covered-table-cell table:style-name="cer"/>
      <table:covered-table-cell table:style-name="cer"/>
      <table:covered-table-cell table:style-name="cer"/>
      <table:covered-table-cell table:style-name="cer"/>

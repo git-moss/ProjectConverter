@@ -98,6 +98,7 @@
 * Automation
   * New: Reaper to DAWproject: Automation items of track, send and plug-in envelopes are converted to normal automation points. Those which use the built-in LFO are listed in the log.
   * New: The panorama automation of sends is converted.
+  * New: The automation of the enabled state (mute) of sends is converted.
   * New: Reaper to DAWproject: Curved envelopes (slow start/end, fast start, fast end and Bezier) are converted to several linear segments which follow the curve.
   * Fixed: Automation in nested lanes of a DAWproject was ignored.
   * Fixed: Panorama automation had a wrong range and left/right were swapped.

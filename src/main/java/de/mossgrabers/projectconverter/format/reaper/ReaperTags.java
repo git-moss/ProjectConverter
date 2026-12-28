@@ -53,6 +53,7 @@ public class ReaperTags
     protected static final String    TRACK_MUTE_ENVELOPE        = "MUTEENV";
     protected static final String    TRACK_AUX_ENVELOPE         = "AUXVOLENV";
     protected static final String    TRACK_AUX_PAN_ENVELOPE     = "AUXPANENV";
+    protected static final String    TRACK_AUX_MUTE_ENVELOPE    = "AUXMUTEENV";
     protected static final String    ENVELOPE_POINT             = "PT";
     protected static final String    ENVELOPE_ACTIVE            = "ACT";
     protected static final String    ENVELOPE_VISIBLE           = "VIS";

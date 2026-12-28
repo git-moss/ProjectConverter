@@ -149,7 +149,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
     /** Plug-ins which can only be used in Reaper or are not supported by DAWproject. */
     private static final Set<String>         UNSUPPORTED_PLUGINS         = Set.of ("AU", "CONTAINER", "DX", "JS", "LV2", "VIDEO_EFFECT");
     /** The names of the envelopes for the log messages. */
-    private static final Map<String, String> ENVELOPE_NAMES              = Map.of (ReaperTags.MASTER_VOLUME_ENVELOPE, "Volume", ReaperTags.MASTER_PANORAMA_ENVELOPE, "Panorama", ReaperTags.TRACK_VOLUME_ENVELOPE, "Volume", ReaperTags.TRACK_PANORAMA_ENVELOPE, "Panorama", ReaperTags.TRACK_MUTE_ENVELOPE, "Mute", ReaperTags.TRACK_AUX_ENVELOPE, "Send Volume", ReaperTags.TRACK_AUX_PAN_ENVELOPE, "Send Panorama");
+    private static final Map<String, String> ENVELOPE_NAMES              = Map.of (ReaperTags.MASTER_VOLUME_ENVELOPE, "Volume", ReaperTags.MASTER_PANORAMA_ENVELOPE, "Panorama", ReaperTags.TRACK_VOLUME_ENVELOPE, "Volume", ReaperTags.TRACK_PANORAMA_ENVELOPE, "Panorama", ReaperTags.TRACK_MUTE_ENVELOPE, "Mute", ReaperTags.TRACK_AUX_ENVELOPE, "Send Volume", ReaperTags.TRACK_AUX_PAN_ENVELOPE, "Send Panorama", ReaperTags.TRACK_AUX_MUTE_ENVELOPE, "Send Mute");
 
 
     private enum MidiBytes
@@ -615,6 +615,9 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                     final double sendLevel = send.volume.value.doubleValue ();
                     this.convertAutomation (track, sendEnvelope, send.volume, value -> value * sendLevel, folderStructure, beatsAndTime);
                     this.convertAutomation (track, folderStructure.sendPanoramaMapping.get (send), send.pan, createPanoramaConverter (2 * send.pan.value.doubleValue () - 1), folderStructure, beatsAndTime);
+                    // A muted send stays muted, independent of the envelope
+                    if (send.enable.value.booleanValue ())
+                        this.convertAutomation (track, folderStructure.sendMuteMapping.get (send), send.enable, null, folderStructure, beatsAndTime);
                 }
         }
 
@@ -683,11 +686,14 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
                 folderStructure.sendMapping.computeIfAbsent (Integer.valueOf (trackIndex), _ -> new ArrayList<> ()).add (send);
                 final Chunk sendEnvelope = findSendEnvelope (trackChunk, sendNode, ReaperTags.TRACK_AUX_ENVELOPE);
                 final Chunk panoramaEnvelope = findSendEnvelope (trackChunk, sendNode, ReaperTags.TRACK_AUX_PAN_ENVELOPE);
+                final Chunk muteEnvelope = findSendEnvelope (trackChunk, sendNode, ReaperTags.TRACK_AUX_MUTE_ENVELOPE);
                 if (sendEnvelope != null)
                     folderStructure.sendEnvelopeMapping.put (send, sendEnvelope);
                 if (panoramaEnvelope != null)
                     folderStructure.sendPanoramaMapping.put (send, panoramaEnvelope);
-                if (isOutputSend (sendNode, sendEnvelope, panoramaEnvelope))
+                if (muteEnvelope != null)
+                    folderStructure.sendMuteMapping.put (send, muteEnvelope);
+                if (isOutputSend (sendNode, sendEnvelope, panoramaEnvelope, muteEnvelope))
                     folderStructure.outputSends.add (send);
             }
 
@@ -847,14 +853,16 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
      *
      * @param sendNode The node of the receive
      * @param sendEnvelope The volume envelope of the send, might be null
+     * @param panoramaEnvelope The panorama envelope of the send, might be null
+     * @param muteEnvelope The mute envelope of the send, might be null
      * @return True if it is an enabled post-fader send which only changes the volume
      */
-    private static boolean isOutputSend (final Node sendNode, final Chunk sendEnvelope, final Chunk panoramaEnvelope)
+    private static boolean isOutputSend (final Node sendNode, final Chunk sendEnvelope, final Chunk panoramaEnvelope, final Chunk muteEnvelope)
     {
         // AUXRECV 1 0 1 0 0 0 0 0 0 - track, mode, volume, panorama, mute, mono, phase, source
         // channel,
         // destination channel
-        if (sendEnvelope != null && isActive (sendEnvelope) || panoramaEnvelope != null && isActive (panoramaEnvelope) || getDoubleParam (sendNode, 2, 1) < MINIMUM_OUTPUT_LEVEL)
+        if (sendEnvelope != null && isActive (sendEnvelope) || panoramaEnvelope != null && isActive (panoramaEnvelope) || muteEnvelope != null && isActive (muteEnvelope) || getDoubleParam (sendNode, 2, 1) < MINIMUM_OUTPUT_LEVEL)
             return false;
         for (final int position: new int []
         {
@@ -1047,8 +1055,9 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
             if (valueConverter == null)
             {
                 final BoolPoint boolPoint = new BoolPoint ();
-                // The mute envelope is inverted: 1 = not muted, 0 = muted
-                boolPoint.value = Boolean.valueOf (envelopePoint.value < 0.5);
+                // Mute envelopes are inverted: 1 = not muted (send is enabled), 0 = muted
+                final boolean isMuted = envelopePoint.value < 0.5;
+                boolPoint.value = Boolean.valueOf (ReaperTags.TRACK_AUX_MUTE_ENVELOPE.equals (envelopeChunk.getName ()) ? !isMuted : isMuted);
                 point = boolPoint;
             }
             else
@@ -2372,7 +2381,7 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
     {
         switch (envelopeChunk.getName ())
         {
-            case ReaperTags.TRACK_MUTE_ENVELOPE:
+            case ReaperTags.TRACK_MUTE_ENVELOPE, ReaperTags.TRACK_AUX_MUTE_ENVELOPE:
                 return value -> value;
 
             case ReaperTags.TRACK_PANORAMA_ENVELOPE, ReaperTags.MASTER_PANORAMA_ENVELOPE, ReaperTags.TRACK_AUX_PAN_ENVELOPE:
@@ -3491,6 +3500,8 @@ public class ReaperDetector extends AbstractCoreTask implements ISourceFormat
         final Map<Send, Chunk>         sendEnvelopeMapping = new HashMap<> ();
         /** The panorama envelopes of the sends, if present. */
         final Map<Send, Chunk>         sendPanoramaMapping = new HashMap<> ();
+        /** The mute envelopes of the sends, if present. */
+        final Map<Send, Chunk>         sendMuteMapping     = new HashMap<> ();
         /** The sends which can be used as the output of a track. */
         final Set<Send>                outputSends         = new HashSet<> ();
         /**

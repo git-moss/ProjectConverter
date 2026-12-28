@@ -3047,20 +3047,32 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
             for (final Send send: channel.sends)
             {
                 final boolean isVolume = send.volume == envelope.target.parameter;
-                if (!isVolume && (send.pan == null || send.pan != envelope.target.parameter))
+                final boolean isEnable = send.enable == envelope.target.parameter;
+                if (!isVolume && !isEnable && (send.pan == null || send.pan != envelope.target.parameter))
                     continue;
 
                 final SendReceive sendReceive = parameters.sendMapping.get (send);
-                if (sendReceive != null)
+                if (sendReceive == null)
+                {
+                    // Muted sends of effect tracks are not created
+                    if (isEnable)
+                        this.notifier.logError ("IDS_NOTIFY_AUTOMATION_NOT_CONVERTED", getTrackLabel (track, parameters), "Send Enable");
+                }
+                else if (isEnable)
+                {
+                    // 1 = not muted, 0 = muted, which is identical to the enabled state
+                    final Chunk envelopeChunk = createEnvelope (sendReceive.trackChunk, ReaperTags.TRACK_AUX_MUTE_ENVELOPE, envelope, value -> value < 0.5 ? 0 : 1, sourceIsBeats, parameters);
+                    moveToReceive (envelopeChunk, sendReceive);
+                    // A muted send stays muted, independent of the envelope
+                    resetTrim (envelopeChunk, Optional.of (sendReceive.receiveNode), 4, "0");
+                }
+                else
                 {
                     final String envelopeName = isVolume ? ReaperTags.TRACK_AUX_ENVELOPE : ReaperTags.TRACK_AUX_PAN_ENVELOPE;
                     final DoubleUnaryOperator valueConverter = isVolume ? DoubleUnaryOperator.identity () : createPanoramaConverter (envelope);
                     final Chunk envelopeChunk = createEnvelope (sendReceive.trackChunk, envelopeName, envelope, valueConverter, sourceIsBeats, parameters);
 
-                    // The envelopes must be directly after the receive to which they belong
-                    final List<Node> nodes = sendReceive.trackChunk.getChildNodes ();
-                    nodes.remove (envelopeChunk);
-                    nodes.add (nodes.indexOf (sendReceive.receiveNode) + 1, envelopeChunk);
+                    moveToReceive (envelopeChunk, sendReceive);
 
                     if (isVolume)
                         resetTrim (envelopeChunk, Optional.of (sendReceive.receiveNode), 2, "1.0");
@@ -3076,6 +3088,20 @@ public class ReaperCreator extends AbstractCoreTask implements IDestinationForma
 
         final String parameterName = envelope.target.parameter.name;
         this.notifier.logError ("IDS_NOTIFY_AUTOMATION_NOT_CONVERTED", getTrackLabel (track, parameters), parameterName == null || parameterName.isBlank () ? "?" : parameterName);
+    }
+
+
+    /**
+     * The envelopes of a send must be directly after the receive to which they belong.
+     *
+     * @param envelopeChunk The envelope
+     * @param sendReceive The receive
+     */
+    private static void moveToReceive (final Chunk envelopeChunk, final SendReceive sendReceive)
+    {
+        final List<Node> nodes = sendReceive.trackChunk.getChildNodes ();
+        nodes.remove (envelopeChunk);
+        nodes.add (nodes.indexOf (sendReceive.receiveNode) + 1, envelopeChunk);
     }
 
 
